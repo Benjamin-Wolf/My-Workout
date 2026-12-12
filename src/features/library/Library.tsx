@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { addExercise, deleteExercise, listExercises } from '../../db/store'
 import Backup from '../../backup/Backup'
 import type { Exercise } from '../../db/types'
+import { TrashIcon } from '../../components/Icons'
 import { useUnit } from '../../useUnit'
+import './library.css'
 
 const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Other']
 
@@ -33,9 +35,13 @@ export default function Library() {
   return (
     <>
       <h1>Library</h1>
-      <div className="card row">
-        <span className="card-title">Units</span>
-        <div className="seg">
+
+      <div className="lib-card lib-unit">
+        <div className="grow">
+          <span className="lib-card-title">Units</span>
+          <span className="lib-card-sub">Weights display in {unit === 'lb' ? 'pounds' : 'kilograms'}</span>
+        </div>
+        <div className="lib-seg" role="group" aria-label="Weight unit">
           {(['lb', 'kg'] as const).map((u) => (
             <button key={u} className={u === unit ? 'on' : ''} aria-pressed={u === unit} onClick={() => setUnit(u)}>
               {u}
@@ -44,46 +50,62 @@ export default function Library() {
         </div>
       </div>
 
-      <div className="card stack">
-        <span className="card-title">Add exercise</span>
-        <input aria-label="Exercise name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-        <select aria-label="Muscle group" value={group} onChange={(e) => setGroup(e.target.value)}>
+      <div className="lib-card lib-add">
+        <span className="lib-card-title">Add exercise</span>
+        <input
+          aria-label="Exercise name"
+          placeholder="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && add()}
+        />
+        <div className="lib-groups" role="group" aria-label="Muscle group">
           {GROUPS.map((g) => (
-            <option key={g}>{g}</option>
+            <button key={g} className={g === group ? 'on' : ''} aria-pressed={g === group} onClick={() => setGroup(g)}>
+              {g}
+            </button>
           ))}
-        </select>
-        <button className="primary" onClick={add}>
+        </div>
+        <button className="primary" disabled={!name.trim()} onClick={add}>
           Add
         </button>
       </div>
 
+      <h2 className="lib-h">Exercises</h2>
       <input
         type="search"
         className="search"
-        style={{ marginTop: 'var(--s-4)' }}
         aria-label="Search exercises"
         placeholder="Search exercises"
-        value={query} onChange={(e) => setQuery(e.target.value)} />
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
       {byGroup.map(([g, list]) => (
-        <section key={g}>
-          <h2>{g}</h2>
-          {list.map((e) => (
-            <div key={e.id} className="card row lib-row">
-              <span className="ex-name">{e.name}</span>
-              {!e.builtIn && (
-                <button
-                  className="link danger"
-                  aria-label={`Delete ${e.name}`}
-                  onClick={async () => {
-                    await deleteExercise(e.id)
-                    refresh()
-                  }}
-                >
-                  Delete
-                </button>
-              )}
-            </div>
-          ))}
+        <section key={g} className="lib-group">
+          <div className="lib-group-head">
+            <h2>{g}</h2>
+            <span>{list.length}</span>
+          </div>
+          <div className="lib-list">
+            {list.map((e) => (
+              <div key={e.id} className="lib-item">
+                <span className="lib-item-name">{e.name}</span>
+                {e.builtIn ? null : <span className="lib-custom">Custom</span>}
+                {!e.builtIn && (
+                  <button
+                    className="icon danger"
+                    aria-label={`Delete ${e.name}`}
+                    onClick={async () => {
+                      await deleteExercise(e.id)
+                      refresh()
+                    }}
+                  >
+                    <TrashIcon />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </section>
       ))}
       {!!query && !byGroup.length && (

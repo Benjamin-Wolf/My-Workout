@@ -1,0 +1,52 @@
+/* Progress: exercise header, range control, hero stat tiles, chart cards. */
+.prog-ex {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; text-align: left; margin-bottom: var(--s-3);
+  padding: var(--s-4); border-radius: var(--r-lg); border: 1px solid var(--border);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(124, 92, 255, 0.22), transparent 60%), var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.prog-ex-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+.prog-ex-name { display: block; margin-top: 2px; font-size: var(--fs-xl); font-weight: 700; letter-spacing: -0.02em; }
+.prog-ex-go { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--surface-3); border: 1px solid var(--border); flex-shrink: 0; }
+.prog-ex-go .chev { width: 18px; height: 18px; color: var(--text-2); }
+
+.prog-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; margin-bottom: var(--s-3);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }
+.prog-seg button { min-height: 40px; border: 0; border-radius: 11px; background: none; color: var(--text-2); font-size: var(--fs-sm); font-weight: 650;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.prog-seg button.on { background: var(--surface-3); color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 4px rgba(0, 0, 0, 0.4); }
+
+.prog-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin-bottom: var(--s-2); }
+.prog-tile {
+  display: flex; flex-direction: column; min-width: 0; padding: var(--s-3); border-radius: var(--r-md);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.prog-tile-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.prog-tile strong { display: flex; align-items: baseline; gap: 2px; margin-top: 6px; font-size: 28px; line-height: 1; font-weight: 750;
+  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.prog-tile strong small { font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); letter-spacing: 0; margin-left: 2px; }
+.prog-tile strong svg { width: 14px; height: 14px; align-self: center; margin-right: 2px; }
+.prog-tile-sub { margin-top: 8px; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; min-height: 14px; }
+.prog-tile.trend-up { background: linear-gradient(180deg, var(--success-soft), var(--surface) 90%); border-color: rgba(61, 220, 151, 0.28); }
+.prog-tile.trend-up strong, .prog-tile.trend-up .prog-tile-sub { color: var(--success); }
+.prog-tile.trend-down strong, .prog-tile.trend-down .prog-tile-sub { color: var(--danger); }
+
+.prog-chart {
+  margin-top: var(--s-4); padding: var(--s-3) var(--s-2) var(--s-2); overflow: hidden; border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface) 55%); border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.prog-chart-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 var(--s-2); }
+.prog-chart-head h2 { margin: 0 0 var(--s-2); }
+.prog-chart-head span { font-size: var(--fs-xs); color: var(--muted); }
+.prog-note { margin-top: var(--s-3); font-size: var(--fs-sm); color: var(--text-2); text-align: center; }
+
+.prog-empty { text-align: center; padding: var(--s-6) var(--s-4); margin-top: var(--s-4); border-radius: var(--r-lg);
+  border: 1px dashed var(--border-strong); background: radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 70%); }
+.prog-empty .ring { width: 72px; height: 72px; margin: 0 auto var(--s-4); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2); border: 1px solid var(--border-strong); box-shadow: 0 0 32px -6px var(--accent); color: var(--accent-text); }
+.prog-empty .ring svg { width: 32px; height: 32px; }
+.prog-empty strong { display: block; font-size: var(--fs-xl); margin-bottom: 4px; }
+.prog-empty p { margin: 0; color: var(--text-2); font-size: var(--fs-sm); }

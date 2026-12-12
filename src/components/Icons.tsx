@@ -93,3 +93,28 @@ export const CheckIcon = () => (
     <path d="m5 12.5 4.5 4.5L19 7.5" />
   </Svg>
 )
+export const PencilIcon = () => (
+  <Svg>
+    <path d="M14.5 5.5l4 4M5 19l.8-3.8L16.4 4.6a1.4 1.4 0 0 1 2 0l1 1a1.4 1.4 0 0 1 0 2L8.8 18.2 5 19z" />
+  </Svg>
+)
+export const TrashIcon = () => (
+  <Svg>
+    <path d="M5 7h14M10 7V5h4v2M7 7l.8 12h8.4L17 7M10.5 11v5M13.5 11v5" />
+  </Svg>
+)
+export const ArrowUpIcon = () => (
+  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" />
+  </svg>
+)
+export const ArrowDownIcon = () => (
+  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 2v8M2.5 6.5 6 10l3.5-3.5" />
+  </svg>
+)
+export const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+  </svg>
+)

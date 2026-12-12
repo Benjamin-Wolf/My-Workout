@@ -1,22 +1,28 @@
 import { useEffect, useRef } from 'react'
 import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
+import './lineChart.css'
 
 interface Props {
   times: number[] // epoch ms
   values: number[]
   label: string
+  suffix?: string // shown after the value in the readout, e.g. "lb"
   height?: number
 }
 
-// Chart tokens (kept in sync with src/index.css). Single series: one accent hue, recessive grid/axes.
+// Chart tokens. Single series: one accent hue, recessive grid/axes (dataviz: thin marks, 2px line, surface ring on points).
 const AXIS = '#8f8f9e'
-const GRID = 'rgba(255,255,255,0.06)'
-const ACCENT = '#8b6dff'
+const GRID = 'rgba(255,255,255,0.055)'
+const ACCENT = '#9a80ff'
 const SURFACE = '#121217'
 
-/** Single-series dark line chart on uPlot with a touch/hover readout. Resizes with its container. */
-export default function LineChart({ times, values, label, height = 200 }: Props) {
+const fmtDate = (s: number) => new Date(s * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+const fmtDateLong = (s: number) =>
+  new Date(s * 1000).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+
+/** Single-series dark area/line chart on uPlot with gradient fill, highlighted last point and a touch/hover readout. */
+export default function LineChart({ times, values, label, suffix = '', height = 210 }: Props) {
   const host = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -27,22 +33,49 @@ export default function LineChart({ times, values, label, height = 200 }: Props)
     const tip = document.createElement('div')
     tip.className = 'chart-tip'
     tip.hidden = true
-    const fmtDate = (s: number) => new Date(s * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+    const many = times.length > 14
 
     const plot = new uPlot(
       {
         width: el.clientWidth || 300,
         height,
         legend: { show: false },
-        padding: [12, 12, 0, 0],
+        padding: [18, 14, 0, 0],
         cursor: {
           y: false,
           drag: { x: false, y: false },
-          points: { size: 12, fill: ACCENT, stroke: SURFACE, width: 2 },
+          points: { size: 11, fill: ACCENT, stroke: SURFACE, width: 2.5 },
           x: true,
         },
         select: { show: false, left: 0, top: 0, width: 0, height: 0 },
         hooks: {
+          draw: [
+            (u) => {
+              // Highlight the latest point: soft glow + ring.
+              const n = u.data[0].length
+              if (!n) return
+              const x = u.valToPos(u.data[0][n - 1], 'x', true)
+              const y = u.valToPos(u.data[1][n - 1] as number, 'y', true)
+              const r = devicePixelRatio
+              const ctx = u.ctx
+              ctx.save()
+              const g = ctx.createRadialGradient(x, y, 0, x, y, 16 * r)
+              g.addColorStop(0, 'rgba(154,128,255,0.45)')
+              g.addColorStop(1, 'rgba(154,128,255,0)')
+              ctx.fillStyle = g
+              ctx.beginPath()
+              ctx.arc(x, y, 16 * r, 0, Math.PI * 2)
+              ctx.fill()
+              ctx.fillStyle = ACCENT
+              ctx.strokeStyle = SURFACE
+              ctx.lineWidth = 2.5 * r
+              ctx.beginPath()
+              ctx.arc(x, y, 5.5 * r, 0, Math.PI * 2)
+              ctx.fill()
+              ctx.stroke()
+              ctx.restore()
+            },
+          ],
           setCursor: [
             (u) => {
               const i = u.cursor.idx
@@ -51,39 +84,76 @@ export default function LineChart({ times, values, label, height = 200 }: Props)
                 return
               }
               tip.hidden = false
-              tip.textContent = `${fmtDate(u.data[0][i])}  ·  ${u.data[1][i]}`
+              tip.innerHTML = ''
+              const v = document.createElement('b')
+              v.textContent = `${u.data[1][i]}${suffix ? ' ' + suffix : ''}`
+              const d = document.createElement('span')
+              d.textContent = fmtDateLong(u.data[0][i])
+              tip.append(v, d)
               const x = u.valToPos(u.data[0][i], 'x')
               const w = tip.offsetWidth
-              tip.style.left = `${Math.min(Math.max(x + u.bbox.left / devicePixelRatio - w / 2, 0), el.clientWidth - w)}px`
+              tip.style.left = `${Math.min(Math.max(x + u.bbox.left / devicePixelRatio - w / 2, 4), el.clientWidth - w - 4)}px`
             },
           ],
         },
         scales: {
           x: {
             time: true,
-            // Keep a few days of span so a single session (or two on one day) still gets sane date ticks.
-            range: (_u, min, max) => (max - min < 4 * 86400 ? [(min + max) / 2 - 2 * 86400, (min + max) / 2 + 2 * 86400] : [min, max]),
+            // Keep a few days of span so a single session still gets sane ticks; pad so end points are not clipped.
+            range: (_u, min, max) => {
+              if (max - min < 4 * 86400) return [(min + max) / 2 - 2 * 86400, (min + max) / 2 + 2 * 86400]
+              const pad = (max - min) * 0.04
+              return [min - pad, max + pad]
+            },
+          },
+          y: {
+            range: (_u, min, max) => {
+              const span = max - min || Math.max(Math.abs(max) * 0.2, 2)
+              return [min - span * 0.25, max + span * 0.2]
+            },
           },
         },
         axes: [
           {
             stroke: AXIS,
-            grid: { stroke: GRID, width: 1 },
+            grid: { show: false },
             ticks: { show: false },
+            border: { show: false },
             font,
             size: 30,
+            gap: 4,
             values: (_u, splits) => splits.map(fmtDate),
           },
-          { stroke: AXIS, grid: { stroke: GRID, width: 1 }, ticks: { show: false }, font, size: 42 },
+          {
+            stroke: AXIS,
+            grid: { stroke: GRID, width: 1 },
+            ticks: { show: false },
+            border: { show: false },
+            font,
+            size: 40,
+            gap: 2,
+            splits: (u, _ax, min, max) => {
+              void u
+              const n = 4
+              return Array.from({ length: n }, (_, i) => min + ((max - min) * (i + 0.5)) / n)
+            },
+            values: (_u, splits) => splits.map((v) => String(Math.round(v * 10) / 10)),
+          },
         ],
         series: [
           {},
           {
             label,
             stroke: ACCENT,
-            width: 2,
-            fill: 'rgba(139,109,255,0.10)',
-            points: { show: true, size: 8, fill: ACCENT, stroke: SURFACE, width: 2 },
+            width: 2.25,
+            paths: uPlot.paths.spline?.(),
+            fill: (u) => {
+              const g = u.ctx.createLinearGradient(0, u.bbox.top, 0, u.bbox.top + u.bbox.height)
+              g.addColorStop(0, 'rgba(139,109,255,0.38)')
+              g.addColorStop(1, 'rgba(139,109,255,0)')
+              return g
+            },
+            points: { show: !many, size: 7, fill: SURFACE, stroke: ACCENT, width: 2 },
           },
         ],
       },
@@ -98,7 +168,7 @@ export default function LineChart({ times, values, label, height = 200 }: Props)
       plot.destroy()
       tip.remove()
     }
-  }, [times, values, label, height])
+  }, [times, values, label, suffix, height])
 
   return <div ref={host} className="chart" role="img" aria-label={`${label} over time`} />
 }

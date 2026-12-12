@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useUnit } from '../useUnit'
+import './backup.css'
 import { exportBackupText, importBackupText } from './io'
 
 export default function Backup() {
@@ -43,15 +44,31 @@ export default function Backup() {
   }
 
   return (
-    <section>
+    <section className="bk">
       <h2>Backup</h2>
-      <div className="card stack">
-        <span className="muted" style={{ fontSize: 'var(--fs-sm)' }}>Your data lives only on this phone. Export a copy now and then.</span>
-        <button className="primary" style={{ marginBottom: 0 }} onClick={doExport}>
-          Export backup
+      <div className="bk-card">
+        <p className="bk-note">Your data lives only on this phone. Export a copy now and then so a lost phone is not a lost history.</p>
+        <button className="bk-row" onClick={doExport}>
+          <span className="bk-ico bk-up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 15V4M8 8l4-4 4 4M5 14v4.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V14" />
+            </svg>
+          </span>
+          <span className="grow">
+            <b>Export backup</b>
+            <i>Save a JSON copy to Files or AirDrop</i>
+          </span>
         </button>
-        <button className="secondary" style={{ marginBottom: 0 }} onClick={() => fileRef.current?.click()}>
-          Import backup
+        <button className="bk-row" onClick={() => fileRef.current?.click()}>
+          <span className="bk-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 4v11M8 11l4 4 4-4M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" />
+            </svg>
+          </span>
+          <span className="grow">
+            <b>Import backup</b>
+            <i>Restore from a previous export</i>
+          </span>
         </button>
         <input
           ref={fileRef}
@@ -60,7 +77,11 @@ export default function Backup() {
           hidden
           onChange={(e) => doImport(e.target.files?.[0])}
         />
-        {msg && <span className="msg" role="status">{msg}</span>}
+        {msg && (
+          <span className="bk-msg" role="status">
+            {msg}
+          </span>
+        )}
       </div>
     </section>
   )
