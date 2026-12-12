@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const PORT = 4189
+const PORT = Number(process.env.E2E_PORT) || 4189
 const out = mkdtempSync(join(tmpdir(), 'wk-e2e-'))
 const shots = join(out, 'shots')
 mkdirSync(shots)
@@ -17,6 +17,12 @@ const server = spawn('npx', ['vite', 'preview', '--outDir', dist, '--port', Stri
   stdio: 'ignore',
 })
 
+// Always stop the preview server, even on an uncaught error elsewhere in the script.
+const stopServer = () => { try { execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }) } catch {} }
+process.on('exit', stopServer)
+process.on('uncaughtException', (e) => { console.error(e); process.exit(1) })
+process.on('unhandledRejection', (e) => { console.error(e); process.exit(1) })
+
 const results = []
 const check = (name, ok, detail = '') => {
   results.push({ name, ok })
@@ -25,7 +31,7 @@ const check = (name, ok, detail = '') => {
 
 let browser
 try {
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 150; i++) {
     try { if ((await fetch(`http://127.0.0.1:${PORT}/`)).ok) break } catch {}
     await new Promise((r) => setTimeout(r, 200))
   }
