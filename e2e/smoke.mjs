@@ -55,6 +55,7 @@ try {
 
   await page.goto(url)
   await page.getByText('Start empty workout').waitFor()
+  await page.getByText('Push').first().waitFor()
   check('app loads, start screen shows built-in workouts', (await page.getByText('Push').count()) > 0)
   await shot('01-start')
 
