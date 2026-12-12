@@ -62,7 +62,7 @@ try {
   // --- Log session 1 via empty workout
   const logSession = async (weight, reps, sets) => {
     await page.getByText('Start empty workout').click()
-    if (!shots_taken.picker) { await shot('01b-picker-empty'); shots_taken.picker = true }
+    if (!shots_taken.picker) { await page.waitForTimeout(450); await shot('01b-picker-empty'); shots_taken.picker = true }
     await page.getByPlaceholder('Search exercises').fill('Barbell Bench')
     if (!shots_taken.search) { await shot('01c-picker-search'); shots_taken.search = true }
     await page.locator('.sheet .pick').filter({ has: page.getByText('Barbell Bench Press', { exact: true }) }).click()
@@ -143,13 +143,13 @@ try {
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await page.getByText('Zercher Squat').waitFor()
   check('custom exercise added', true)
-  await page.locator('.seg button', { hasText: 'kg' }).click()
+  await page.locator('.lib-seg button', { hasText: 'kg' }).click()
   await nav('History')
   await page.getByText(/sets? ·/).first().click()
   check('unit toggle converts display (kg)', (await page.getByText(/kg ×/).count()) > 0)
-  await page.locator('.seg').count()
+  await page.locator('.lib-seg').count()
   await nav('Library')
-  await page.locator('.seg button', { hasText: 'lb' }).click()
+  await page.locator('.lib-seg button', { hasText: 'lb' }).click()
   await shot('07-library')
 
   const [dl] = await Promise.all([
