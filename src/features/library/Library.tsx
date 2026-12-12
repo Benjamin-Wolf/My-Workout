@@ -34,10 +34,10 @@ export default function Library() {
     <>
       <h1>Library</h1>
       <div className="card row">
-        <span>Units</span>
+        <span className="card-title">Units</span>
         <div className="seg">
           {(['lb', 'kg'] as const).map((u) => (
-            <button key={u} className={u === unit ? 'on' : ''} onClick={() => setUnit(u)}>
+            <button key={u} className={u === unit ? 'on' : ''} aria-pressed={u === unit} onClick={() => setUnit(u)}>
               {u}
             </button>
           ))}
@@ -45,9 +45,9 @@ export default function Library() {
       </div>
 
       <div className="card stack">
-        <strong>Add exercise</strong>
-        <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
-        <select value={group} onChange={(e) => setGroup(e.target.value)}>
+        <span className="card-title">Add exercise</span>
+        <input aria-label="Exercise name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
+        <select aria-label="Muscle group" value={group} onChange={(e) => setGroup(e.target.value)}>
           {GROUPS.map((g) => (
             <option key={g}>{g}</option>
           ))}
@@ -57,16 +57,23 @@ export default function Library() {
         </button>
       </div>
 
-      <input placeholder="Search exercises" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input
+        type="search"
+        className="search"
+        style={{ marginTop: 'var(--s-4)' }}
+        aria-label="Search exercises"
+        placeholder="Search exercises"
+        value={query} onChange={(e) => setQuery(e.target.value)} />
       {byGroup.map(([g, list]) => (
         <section key={g}>
           <h2>{g}</h2>
           {list.map((e) => (
-            <div key={e.id} className="card row">
-              <span>{e.name}</span>
+            <div key={e.id} className="card row lib-row">
+              <span className="ex-name">{e.name}</span>
               {!e.builtIn && (
                 <button
-                  className="link"
+                  className="link danger"
+                  aria-label={`Delete ${e.name}`}
                   onClick={async () => {
                     await deleteExercise(e.id)
                     refresh()
@@ -79,6 +86,12 @@ export default function Library() {
           ))}
         </section>
       ))}
+      {!!query && !byGroup.length && (
+        <div className="empty">
+          <strong>No matches</strong>
+          <p>Nothing in the library matches that search.</p>
+        </div>
+      )}
       <Backup />
     </>
   )

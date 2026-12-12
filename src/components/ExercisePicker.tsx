@@ -30,17 +30,24 @@ export default function ExercisePicker({ exercises, onPick, onClose, title = 'Ch
       </div>
       <input
         ref={input}
+        className="search"
+        aria-label="Search exercises"
         type="search"
         placeholder="Search exercises"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
       <div className="sheet-list">
-        {!shown.length && <p className="muted">{emptyText ?? 'No matching exercises.'}</p>}
+        {!shown.length && (
+          <div className="empty">
+            <strong>Nothing found</strong>
+            <p>{emptyText ?? 'No matching exercises.'}</p>
+          </div>
+        )}
         {shown.map((e) => (
           <button key={e.id} className="card row pick" onClick={() => onPick(e)}>
-            <span>{e.name}</span>
-            <span className="muted">{e.muscleGroup}</span>
+            <span className="ex-name">{e.name}</span>
+            <span className="pill">{e.muscleGroup}</span>
           </button>
         ))}
       </div>

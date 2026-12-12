@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
+import { CloseIcon, DownIcon, UpIcon } from '../../components/Icons'
 import { deleteTemplate, saveTemplate } from '../../db/store'
 import type { Exercise, TemplateExercise, WorkoutTemplate } from '../../db/types'
 
@@ -42,22 +43,31 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
     <>
       <h1>{isNew ? 'New workout' : 'Edit workout'}</h1>
       <div className="card stack">
-        <input placeholder="Workout name" value={name} onChange={(e) => setName(e.target.value)} />
+        <input aria-label="Workout name" placeholder="Workout name" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
-      {!items.length && <p className="muted">Add at least one exercise.</p>}
+      {!items.length && (
+        <div className="empty">
+          <strong>No exercises yet</strong>
+          <p>Add at least one exercise to build this workout.</p>
+        </div>
+      )}
       {items.map((it, i) => (
         <div key={i} className="card stack">
           <div className="row">
-            <strong>{nameOf(it.exerciseId)}</strong>
-            <span>
-              <button className="link" onClick={() => move(i, -1)} aria-label="Move up">
-                Up
+            <span className="card-title grow">{nameOf(it.exerciseId)}</span>
+            <span className="row" style={{ gap: 0 }}>
+              <button className="icon" onClick={() => move(i, -1)} aria-label="Move up" disabled={i === 0}>
+                <UpIcon />
               </button>
-              <button className="link" onClick={() => move(i, 1)} aria-label="Move down">
-                Down
+              <button className="icon" onClick={() => move(i, 1)} aria-label="Move down" disabled={i === items.length - 1}>
+                <DownIcon />
               </button>
-              <button className="link" onClick={() => setItems((l) => l.filter((_, idx) => idx !== i))}>
-                Remove
+              <button
+                className="icon danger"
+                onClick={() => setItems((l) => l.filter((_, idx) => idx !== i))}
+                aria-label={`Remove ${nameOf(it.exerciseId)}`}
+              >
+                <CloseIcon />
               </button>
             </span>
           </div>
@@ -81,18 +91,18 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
           </div>
         </div>
       ))}
-      <button className="card row pick" onClick={() => setPicking(true)}>
+      <button className="card row pick add" onClick={() => setPicking(true)}>
         <span>+ Add exercise</span>
       </button>
       <button className="primary" onClick={save} disabled={!name.trim() || !items.length}>
         Save workout
       </button>
-      <button className="link" onClick={onDone}>
+      <button className="link center" onClick={onDone}>
         Cancel
       </button>
       {!isNew && (
         <button
-          className="link"
+          className="link danger center"
           onClick={async () => {
             if (confirm('Delete this workout?')) {
               await deleteTemplate(template.id)

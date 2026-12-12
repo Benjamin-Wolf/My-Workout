@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ChartIcon } from '../../components/Icons'
 import ExercisePicker from '../../components/ExercisePicker'
 import LineChart from '../../components/LineChart'
 import { listExercises, listSessions } from '../../db/store'
@@ -39,7 +40,11 @@ export default function Progress() {
     return (
       <>
         <h1>Progress</h1>
-        <p className="muted">Nothing to chart yet. Finish a workout and your exercises will show up here.</p>
+        <div className="empty">
+          <ChartIcon />
+          <strong>Nothing to chart yet</strong>
+          <p>Finish a workout and your exercises will show up here.</p>
+        </div>
       </>
     )
   }
@@ -53,27 +58,32 @@ export default function Progress() {
     <>
       <h1>Progress</h1>
       <button className="card row pick" onClick={() => setPicking(true)}>
-        <span>{exercise.name}</span>
-        <span className="muted">Change</span>
+        <span className="card-title">{exercise.name}</span>
+        <span className="pill accent">Change</span>
       </button>
 
       <div className="stats">
         <div className="card">
-          <div className="muted small">Best</div>
+          <div className="stat-label">Best</div>
           <strong>
-            {best} {unit}
+            {best}
+            <small>{unit}</small>
           </strong>
         </div>
         <div className="card">
-          <div className="muted small">Latest</div>
+          <div className="stat-label">Latest</div>
           <strong>
-            {toDisplay(latest.topWeightKg, unit)} {unit} × {latest.topSetReps}
+            {toDisplay(latest.topWeightKg, unit)}
+            <small>
+              {unit} × {latest.topSetReps}
+            </small>
           </strong>
         </div>
         <div className="card">
-          <div className="muted small">Change</div>
-          <strong>
-            {points.length < 2 ? '–' : `${delta > 0 ? '+' : ''}${Math.round(delta * 10) / 10} ${unit}`}
+          <div className="stat-label">Change</div>
+          <strong className={points.length >= 2 && delta > 0 ? 'up' : ''}>
+            {points.length < 2 ? '–' : `${delta > 0 ? '+' : ''}${Math.round(delta * 10) / 10}`}
+            {points.length >= 2 && <small>{unit}</small>}
           </strong>
         </div>
       </div>
@@ -87,7 +97,7 @@ export default function Progress() {
         <LineChart times={times} values={reps} label="Reps" />
       </div>
       {points.length < 2 && (
-        <p className="muted">
+        <p className="muted" style={{ fontSize: 'var(--fs-sm)', marginTop: 'var(--s-3)' }}>
           One session so far (
           {new Date(first.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}). Log this exercise
           again to see a trend.

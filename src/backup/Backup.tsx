@@ -46,11 +46,11 @@ export default function Backup() {
     <section>
       <h2>Backup</h2>
       <div className="card stack">
-        <span className="muted">Your data lives only on this phone. Export a copy now and then.</span>
-        <button className="primary" onClick={doExport}>
+        <span className="muted" style={{ fontSize: 'var(--fs-sm)' }}>Your data lives only on this phone. Export a copy now and then.</span>
+        <button className="primary" style={{ marginBottom: 0 }} onClick={doExport}>
           Export backup
         </button>
-        <button className="primary" onClick={() => fileRef.current?.click()}>
+        <button className="secondary" style={{ marginBottom: 0 }} onClick={() => fileRef.current?.click()}>
           Import backup
         </button>
         <input
@@ -60,7 +60,7 @@ export default function Backup() {
           hidden
           onChange={(e) => doImport(e.target.files?.[0])}
         />
-        {msg && <span className="muted">{msg}</span>}
+        {msg && <span className="msg" role="status">{msg}</span>}
       </div>
     </section>
   )

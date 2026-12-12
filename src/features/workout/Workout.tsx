@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
+import { CheckIcon, CloseIcon, MinusIcon, PlusIcon, TrendIcon } from '../../components/Icons'
 import { listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
 import type { Exercise, Session, SetEntry, TemplateExercise, WorkoutTemplate } from '../../db/types'
 import { lastSetsFrom, suggest } from '../../lib/suggest'
@@ -33,6 +34,13 @@ const loadDraft = (): Draft | null => {
   } catch {
     return null
   }
+}
+
+/** Add `delta` to a numeric text field (blank counts as 0), never below 0, without float noise. */
+const bump = (v: string, delta: number) => {
+  const n = parseFloat(v)
+  const next = Math.max(0, (Number.isFinite(n) ? n : 0) + delta)
+  return String(Math.round(next * 100) / 100)
 }
 
 const blankTemplate = (): WorkoutTemplate => ({ id: `custom-${Date.now()}`, name: '', builtIn: false, exercises: [] })
@@ -162,20 +170,22 @@ export default function Workout() {
     return (
       <>
         <h1>Workout</h1>
-        <button className="primary" onClick={() => setPicking(true)}>
+        <button className="primary big" onClick={() => setPicking(true)}>
+          <PlusIcon />
           Start empty workout
         </button>
         <h2>Workouts</h2>
         {templates.map((t) => (
-          <div key={t.id} className="card stack">
-            <button className="plain" onClick={() => startFrom(t)}>
-              <strong>{t.name}</strong>
-              <div className="muted">
-                {t.exercises.map((e) => nameOf(e.exerciseId)).join(', ')}
+          <div key={t.id} className="card stack tpl">
+            <div>
+              <div className="tpl-head">
+                <span className="card-title">{t.name}</span>
+                <span className="pill">{t.exercises.length} exercises</span>
               </div>
-            </button>
-            <div className="row">
-              <button className="link" onClick={() => startFrom(t)}>
+              <div className="card-sub">{t.exercises.map((e) => nameOf(e.exerciseId)).join(', ')}</div>
+            </div>
+            <div className="tpl-actions">
+              <button className="startbtn" onClick={() => startFrom(t)}>
                 Start
               </button>
               {t.builtIn ? (
@@ -195,7 +205,7 @@ export default function Workout() {
             </div>
           </div>
         ))}
-        <button className="card row pick" onClick={() => setBuilding({ t: blankTemplate(), isNew: true })}>
+        <button className="card row pick add" onClick={() => setBuilding({ t: blankTemplate(), isNew: true })}>
           <span>+ New custom workout</span>
         </button>
         {picking && (
@@ -216,6 +226,12 @@ export default function Workout() {
   const sug = exerciseId ? suggestions.get(exerciseId) : null
   const lastSets = exerciseId ? lastSetsFrom(sessions, exerciseId) : []
   const template = templates.find((t) => t.id === draft.templateId)
+  const step = unit === 'lb' ? 5 : 2.5 // matches the suggestion increment in lib/suggest.ts
+  const applySuggestion = () => {
+    if (!sug) return
+    setWeight(String(toDisplay(sug.weightKg, unit)))
+    setReps(String(sug.reps))
+  }
 
   return (
     <>
@@ -226,47 +242,88 @@ export default function Workout() {
         const done = draft.sets.filter((s) => s.exerciseId === p.exerciseId).length
         const s = suggestions.get(p.exerciseId)
         const active = p.exerciseId === exerciseId
+        const complete = p.targetSets > 0 && done >= p.targetSets
         return (
-          <button key={p.exerciseId} className={`card row pick${active ? ' active' : ''}`} onClick={() => select(p.exerciseId)}>
-            <span>
-              {nameOf(p.exerciseId)}
+          <button
+            key={p.exerciseId}
+            className={`card row pick${active ? ' active' : ''}`}
+            aria-pressed={active}
+            onClick={() => select(p.exerciseId)}
+          >
+            <span className="grow">
+              <span className="ex-name">{nameOf(p.exerciseId)}</span>
               <br />
-              <span className="muted small">
+              <span className="faint small">
                 {s ? `Suggest ${toDisplay(s.weightKg, unit)} ${unit} × ${s.reps}` : 'No history yet'}
               </span>
+              {p.targetSets > 0 && (
+                <span className={`bar${complete ? ' ok' : ''}`} style={{ display: 'block' }}>
+                  <i style={{ width: `${Math.min(100, (done / p.targetSets) * 100)}%` }} />
+                </span>
+              )}
             </span>
-            <span className={done && done >= p.targetSets ? 'done' : 'muted'}>
+            <span className={`pill${complete ? ' ok' : done ? ' accent' : ''}`}>
+              {complete && <CheckIcon />}
               {done}
               {p.targetSets ? ` / ${p.targetSets}` : ''} sets
             </span>
           </button>
         )
       })}
-      <button className="link" onClick={() => setPicking(true)}>
+      <button className="link center" onClick={() => setPicking(true)}>
         + Add exercise
       </button>
 
       {exerciseId && (
-        <div className="card stack" ref={entryCard}>
-          <strong>{nameOf(exerciseId)}</strong>
+        <div className="card stack entry" ref={entryCard}>
+          <div className="entry-head">
+            <span className="card-title">{nameOf(exerciseId)}</span>
+          </div>
           {sug && (
-            <div className="muted small">
-              Suggested: {toDisplay(sug.weightKg, unit)} {unit} × {sug.reps} ({sug.reason})
-              {lastSets.length > 0 &&
-                ` · Last: ${lastSets.map((x) => `${toDisplay(x.weightKg, unit)}×${x.reps}`).join(', ')}`}
+            <button className="suggest" onClick={applySuggestion} aria-label="Use suggestion">
+              <TrendIcon />
+              <span>
+                Suggested: <b>{toDisplay(sug.weightKg, unit)} {unit} × {sug.reps}</b>
+                <br />
+                {sug.reason}
+              </span>
+            </button>
+          )}
+          {lastSets.length > 0 && (
+            <div className="last">
+              <span className="faint">Last</span>
+              {lastSets.map((x, i) => (
+                <span key={i} className="chip num">
+                  {toDisplay(x.weightKg, unit)}×{x.reps}
+                </span>
+              ))}
             </div>
           )}
-          <div className="inputs">
+          <div className="stepper">
+            <button aria-label={`Decrease weight by ${step}`} onClick={() => setWeight(bump(weight, -step))}>
+              <MinusIcon />
+            </button>
             <label>
               Weight ({unit})
               <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
             </label>
+            <button aria-label={`Increase weight by ${step}`} onClick={() => setWeight(bump(weight, step))}>
+              <PlusIcon />
+            </button>
+          </div>
+          <div className="stepper">
+            <button aria-label="Decrease reps" onClick={() => setReps(bump(reps, -1))}>
+              <MinusIcon />
+            </button>
             <label>
               Reps
               <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value)} />
             </label>
+            <button aria-label="Increase reps" onClick={() => setReps(bump(reps, 1))}>
+              <PlusIcon />
+            </button>
           </div>
-          <button className="primary" onClick={addSet}>
+          <button className="primary big" onClick={addSet} style={{ marginBottom: 0 }}>
             Add set
           </button>
         </div>
@@ -274,25 +331,28 @@ export default function Workout() {
 
       {draft.sets.length > 0 && <h2>Logged sets</h2>}
       {draft.sets.map((s, i) => (
-        <div key={i} className="card row">
-          <span>
-            {nameOf(s.exerciseId)}
+        <div key={i} className="card row set-row">
+          <span className="set-idx">{i + 1}</span>
+          <span className="grow">
+            <span className="faint small">{nameOf(s.exerciseId)}</span>
             <br />
-            <span className="muted">
+            <span className="set-line">
               {toDisplay(s.weightKg, unit)} {unit} × {s.reps}
             </span>
           </span>
-          <button className="link" onClick={() => removeSet(i)}>
-            Remove
+          <button className="icon" onClick={() => removeSet(i)} aria-label={`Remove set ${i + 1}`}>
+            <CloseIcon />
           </button>
         </div>
       ))}
-      <button className="primary" onClick={finish} disabled={!draft.sets.length}>
-        Finish workout
-      </button>
-      <button className="link" onClick={discard}>
-        Discard
-      </button>
+      <div className="finish-zone">
+        <button className="primary" onClick={finish} disabled={!draft.sets.length}>
+          Finish workout
+        </button>
+        <button className="link danger center" onClick={discard}>
+          Discard
+        </button>
+      </div>
 
       {picking && (
         <ExercisePicker

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ChevronIcon, ClockIcon } from '../../components/Icons'
 import { deleteSession, listExercises, listSessions, saveSession } from '../../db/store'
 import type { Exercise, Session } from '../../db/types'
 import { removeSetAt, updateSet } from '../../lib/sessions'
@@ -45,32 +46,43 @@ export default function History() {
   return (
     <>
       <h1>History</h1>
-      {!sessions.length && <p className="muted">No workouts yet. Log one in the Workout tab.</p>}
+      {!sessions.length && (
+        <div className="empty">
+          <ClockIcon />
+          <strong>No workouts yet</strong>
+          <p>Log one in the Workout tab.</p>
+        </div>
+      )}
       {sessions.map((s) => {
         const names = [...new Set(s.sets.map((x) => nameOf(x.exerciseId)))]
         const isOpen = open === s.id
         return (
           <div key={s.id} className="card stack">
-            <button className="plain" onClick={() => setOpen(isOpen ? null : s.id)}>
-              <strong>
-                {new Date(s.startedAt).toLocaleDateString(undefined, {
-                  weekday: 'short',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-              </strong>
-              <div className="muted">
-                {s.sets.length} sets · {names.join(', ')}
-              </div>
+            <button className="plain" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)}>
+              <span className="row">
+                <span className="grow">
+                  <span className="card-title">
+                    {new Date(s.startedAt).toLocaleDateString(undefined, {
+                      weekday: 'short',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </span>
+                  <span className="card-sub" style={{ display: 'block' }}>
+                    {s.sets.length} {s.sets.length === 1 ? 'set' : 'sets'} · {names.join(', ')}
+                  </span>
+                </span>
+                <ChevronIcon open={isOpen} />
+              </span>
             </button>
             {isOpen && (
-              <>
+              <div className="stack session-detail">
                 {[...new Set(s.sets.map((x) => x.exerciseId))].map((exId) => (
-                  <div key={exId} className="stack">
-                    <div>{nameOf(exId)}</div>
+                  <div key={exId} className="stack" style={{ gap: 2 }}>
+                    <h3>{nameOf(exId)}</h3>
                     {s.sets.map((x, i) =>
                       x.exerciseId !== exId ? null : editing?.sid === s.id && editing.i === i ? (
-                        <div key={i} className="stack">
+                        <div key={i} className="stack edit-box">
                           <div className="inputs">
                             <label>
                               Weight ({unit})
@@ -91,16 +103,16 @@ export default function History() {
                           </div>
                         </div>
                       ) : (
-                        <div key={i} className="row">
-                          <span className="muted">
+                        <div key={i} className="set-item">
+                          <span className="set-line">
                             {toDisplay(x.weightKg, unit)} {unit} × {x.reps}
                           </span>
-                          <span>
+                          <span className="row" style={{ gap: 0 }}>
                             <button className="link" onClick={() => startEdit(s, i)}>
                               Edit
                             </button>
                             <button
-                              className="link"
+                              className="link danger"
                               onClick={() => {
                                 if (confirm(s.sets.length === 1 ? 'Delete last set and the session?' : 'Delete this set?'))
                                   persist(removeSetAt(s, i))
@@ -115,7 +127,8 @@ export default function History() {
                   </div>
                 ))}
                 <button
-                  className="link"
+                  className="secondary"
+                  style={{ color: 'var(--danger)', marginBottom: 0 }}
                   onClick={async () => {
                     if (confirm('Delete this session?')) {
                       await deleteSession(s.id)
@@ -125,7 +138,7 @@ export default function History() {
                 >
                   Delete session
                 </button>
-              </>
+              </div>
             )}
           </div>
         )

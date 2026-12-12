@@ -14,10 +14,11 @@ React 19 + TypeScript + Vite, `vite-plugin-pwa` (offline), `idb` (IndexedDB), `u
 ## Conventions
 - Weights are stored in **kg** and converted for display (lb default, kg toggle).
 - All persistence goes through `src/db/`; components never touch IndexedDB directly.
-- Mobile-first: large tap targets, respect safe-area insets, dark theme only. Design tokens are CSS variables in `src/index.css`.
+- Mobile-first: large tap targets, respect safe-area insets, dark theme only. Design tokens are CSS variables in `src/index.css` (see `docs/design.md`).
 - Vite `base` is `./` so the build works under any GitHub repo name.
 - Keep features in `src/features/<name>/`.
 
 ## Docs
 - `docs/product.md` — scope, features, non-goals
 - `docs/architecture.md` — data model, storage, suggestion rules
+- `docs/design.md` — design system (tokens, principles)

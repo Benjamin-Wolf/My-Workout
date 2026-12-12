@@ -52,10 +52,13 @@ try {
   check('app loads, start screen shows built-in workouts', (await page.getByText('Push').count()) > 0)
   await shot('01-start')
 
+  const shots_taken = {}
   // --- Log session 1 via empty workout
   const logSession = async (weight, reps, sets) => {
     await page.getByText('Start empty workout').click()
+    if (!shots_taken.picker) { await shot('01b-picker-empty'); shots_taken.picker = true }
     await page.getByPlaceholder('Search exercises').fill('Barbell Bench')
+    if (!shots_taken.search) { await shot('01c-picker-search'); shots_taken.search = true }
     await page.locator('.sheet .pick').filter({ has: page.getByText('Barbell Bench Press', { exact: true }) }).click()
     for (let i = 0; i < sets; i++) {
       await page.locator('label:has-text("Weight") input').fill(String(weight))
@@ -90,11 +93,14 @@ try {
 
   // --- History
   await nav('History')
-  await page.getByText(/sets ·/).first().waitFor()
-  check('history lists 2 sessions', (await page.getByText(/sets ·/).count()) === 2)
-  await page.getByText(/sets ·/).first().click()
+  await page.getByText(/sets? ·/).first().waitFor()
+  check('history lists 2 sessions', (await page.getByText(/sets? ·/).count()) === 2)
+  await page.getByText(/sets? ·/).first().click()
   check('session expands with set detail', (await page.getByText('140 lb × 8').count()) + (await page.getByText('140 lb × 12').count()) > 0)
   await shot('04-history')
+  await page.getByRole('button', { name: 'Edit' }).first().click()
+  await shot('04b-history-edit')
+  await page.getByRole('button', { name: 'Cancel' }).first().click()
 
   // --- Progress
   await nav('Progress')
@@ -111,6 +117,18 @@ try {
   await shot('06-template')
   await page.getByRole('button', { name: 'Discard' }).click()
   await page.getByText('Start empty workout').waitFor()
+  await page.locator('.card', { hasText: 'Push' }).first().getByRole('button', { name: 'Copy and edit' }).click()
+  await page.getByText('New workout').waitFor()
+  await shot('06b-template-builder')
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.locator('.card', { hasText: 'Push' }).first().getByRole('button', { name: 'Start', exact: true }).click()
+  await page.getByText('Exercises').first().waitFor()
+  await page.locator('.pick').first().click()
+  await page.getByRole('button', { name: 'Add set' }).click()
+  await page.getByRole('button', { name: 'Increase weight by 5' }).click()
+  await shot('06c-template-active')
+  await page.getByRole('button', { name: 'Discard' }).click()
+  await page.getByText('Start empty workout').waitFor()
   check('discard works', true)
 
   // --- Library: custom exercise, unit toggle, backup
@@ -121,7 +139,7 @@ try {
   check('custom exercise added', true)
   await page.locator('.seg button', { hasText: 'kg' }).click()
   await nav('History')
-  await page.getByText(/sets ·/).first().click()
+  await page.getByText(/sets? ·/).first().click()
   check('unit toggle converts display (kg)', (await page.getByText(/kg ×/).count()) > 0)
   await page.locator('.seg').count()
   await nav('Library')
@@ -146,8 +164,8 @@ try {
   await p2.getByText(/Imported 2 sessions/).waitFor()
   await p2.reload()
   await p2.locator('nav button', { hasText: 'History' }).click()
-  await p2.getByText(/sets ·/).first().waitFor()
-  check('import restores sessions in a fresh profile', (await p2.getByText(/sets ·/).count()) === 2)
+  await p2.getByText(/sets? ·/).first().waitFor()
+  check('import restores sessions in a fresh profile', (await p2.getByText(/sets? ·/).count()) === 2)
 
   // bad file rejected
   await p2.locator('nav button', { hasText: 'Library' }).click()
