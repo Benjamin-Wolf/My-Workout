@@ -50,6 +50,15 @@
   --tap: 48px; /* minimum comfortable touch height */
   --nav-h: 56px;
 
+  /* Depth: inner highlight + soft shadows + accent glow */
+  --hi: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --glow: 0 6px 22px rgba(124, 92, 255, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  --grad-card: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%), var(--surface);
+  --grad-accent: linear-gradient(180deg, #9078ff 0%, #7c5cff 55%, #6a49f0 100%);
+  --grad-page: radial-gradient(120% 50% at 50% -8%, rgba(124, 92, 255, 0.16), transparent 62%);
+
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: 160ms;
 
