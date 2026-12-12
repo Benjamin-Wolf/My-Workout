@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { addExercise, deleteExercise, listExercises } from '../../db/store'
+import Backup from '../../backup/Backup'
 import type { Exercise } from '../../db/types'
 import { useUnit } from '../../useUnit'
 
@@ -78,6 +79,7 @@ export default function Library() {
           ))}
         </section>
       ))}
+      <Backup />
     </>
   )
 }
