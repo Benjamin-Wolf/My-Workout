@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { ensureSeeded } from './db/store'
 import History from './features/history/History'
 import Library from './features/library/Library'
+import Progress from './features/progress/Progress'
 import Workout from './features/workout/Workout'
-import { UnitProvider } from './units'
+import { UnitProvider } from './UnitProvider'
 
 const TABS = ['Workout', 'History', 'Progress', 'Library'] as const
 type Tab = (typeof TABS)[number]
@@ -27,10 +28,7 @@ export default function App() {
           ) : tab === 'Library' ? (
             <Library />
           ) : (
-            <>
-              <h1>Progress</h1>
-              <p className="muted">Coming soon.</p>
-            </>
+            <Progress />
           )}
         </main>
         <nav>

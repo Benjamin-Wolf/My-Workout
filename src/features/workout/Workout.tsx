@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { lastSetsFor, listExercises, saveSession } from '../../db/store'
 import type { Exercise, SetEntry } from '../../db/types'
-import { toDisplay, toKg, useUnit } from '../../units'
+import { toDisplay, toKg } from '../../units'
+import { useUnit } from '../../useUnit'
 
 const DRAFT_KEY = 'draft-session'
 

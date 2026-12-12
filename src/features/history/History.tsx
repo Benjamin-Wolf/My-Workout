@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { deleteSession, listExercises, listSessions } from '../../db/store'
 import type { Exercise, Session } from '../../db/types'
-import { toDisplay, useUnit } from '../../units'
+import { toDisplay } from '../../units'
+import { useUnit } from '../../useUnit'
 
 export default function History() {
   const { unit } = useUnit()

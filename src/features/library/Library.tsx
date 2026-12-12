@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { addExercise, deleteExercise, listExercises } from '../../db/store'
 import type { Exercise } from '../../db/types'
-import { useUnit } from '../../units'
+import { useUnit } from '../../useUnit'
 
 const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Other']
 
