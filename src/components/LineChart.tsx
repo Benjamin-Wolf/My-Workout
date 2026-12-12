@@ -22,6 +22,16 @@ const fmtDateLong = (s: number) =>
   new Date(s * 1000).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 
 /** Single-series dark area/line chart on uPlot with gradient fill, highlighted last point and a touch/hover readout. */
+// Round tick values: step is 1, 2, 2.5, 5 or 10 times a power of ten (at least minStep).
+function niceTicks(min: number, max: number, target: number, minStep: number): number[] {
+  const raw = Math.max((max - min) / target, 1e-6)
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)))
+  const step = Math.max([1, 2, 2.5, 5, 10].map((m) => m * pow).find((c) => c >= raw) ?? raw, minStep)
+  const out: number[] = []
+  for (let v = Math.ceil(min / step) * step; v <= max + 1e-9; v += step) out.push(Math.round(v * 100) / 100)
+  return out
+}
+
 export default function LineChart({ times, values, label, suffix = '', height = 210 }: Props) {
   const host = useRef<HTMLDivElement>(null)
 
@@ -132,11 +142,7 @@ export default function LineChart({ times, values, label, suffix = '', height = 
             font,
             size: 40,
             gap: 2,
-            splits: (u, _ax, min, max) => {
-              void u
-              const n = 4
-              return Array.from({ length: n }, (_, i) => min + ((max - min) * (i + 0.5)) / n)
-            },
+            splits: (_u, _ax, min, max) => niceTicks(min, max, 4, 1),
             values: (_u, splits) => splits.map((v) => String(Math.round(v * 10) / 10)),
           },
         ],

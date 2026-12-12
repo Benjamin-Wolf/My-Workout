@@ -15,8 +15,8 @@
   transition: border-color 200ms var(--ease);
 }
 .sess.open { border-color: var(--border-strong); }
-.sess-head { display: block; width: 100%; padding: var(--s-4); min-height: 44px; transition: background var(--dur) var(--ease); }
-.sess-head:active { background: rgba(255, 255, 255, 0.03); }
+button.sess-head { display: block; width: 100%; padding: var(--s-4); min-height: 44px; transition: background var(--dur) var(--ease); }
+button.sess-head:active { background: rgba(255, 255, 255, 0.03); }
 .sess-top { display: flex; align-items: center; gap: var(--s-3); }
 .sess-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 56px; flex-shrink: 0;
   border-radius: var(--r-md); background: var(--accent-soft); border: 1px solid rgba(124, 92, 255, 0.28); }
@@ -26,8 +26,8 @@
 .sess-sub { color: var(--text-2); font-size: var(--fs-sm); margin-top: 2px; font-variant-numeric: tabular-nums; }
 .sess-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: var(--s-4);
   border-radius: var(--r-md); overflow: hidden; background: var(--border); }
-.sess-stats > div { background: rgba(8, 8, 11, 0.55); padding: 10px var(--s-3); min-width: 0; }
-.sess-stats span { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.sess-stats > span { display: block; background: rgba(8, 8, 11, 0.55); padding: 10px var(--s-3); min-width: 0; }
+.sess-stats > span > span { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .sess-stats strong { display: block; margin-top: 2px; font-size: var(--fs-md); font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sess-stats strong small { font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); margin-left: 2px; }
 .sess .chips { margin-top: var(--s-3); }
