@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
 import { listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
 import type { Exercise, Session, SetEntry, TemplateExercise, WorkoutTemplate } from '../../db/types'
@@ -47,6 +47,7 @@ export default function Workout() {
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
   const [picking, setPicking] = useState(false)
+  const entryCard = useRef<HTMLDivElement>(null)
   const [building, setBuilding] = useState<{ t: WorkoutTemplate; isNew: boolean } | null>(null)
 
   const reload = () => {
@@ -76,6 +77,7 @@ export default function Workout() {
 
   const select = (id: string) => {
     setExerciseId(id)
+    setTimeout(() => entryCard.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 0)
     const sug = suggestions.get(id)
     if (sug) {
       setWeight(String(toDisplay(sug.weightKg, unit)))
@@ -245,7 +247,7 @@ export default function Workout() {
       </button>
 
       {exerciseId && (
-        <div className="card stack">
+        <div className="card stack" ref={entryCard}>
           <strong>{nameOf(exerciseId)}</strong>
           {sug && (
             <div className="muted small">
