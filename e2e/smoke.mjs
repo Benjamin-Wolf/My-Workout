@@ -1,0 +1,174 @@
+// Headless smoke test of the built app at an iPhone viewport, using the installed Edge.
+// Run: npm run e2e   (builds to a temp dir, serves it, drives the UI, saves screenshots)
+import { chromium } from 'playwright-core'
+import { spawn, execSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const PORT = 4189
+const out = mkdtempSync(join(tmpdir(), 'wk-e2e-'))
+const shots = join(out, 'shots')
+mkdirSync(shots)
+const dist = join(out, 'dist')
+execSync(`npx vite build --outDir "${dist}" --emptyOutDir`, { stdio: 'ignore' })
+const server = spawn('npx', ['vite', 'preview', '--outDir', dist, '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], {
+  shell: true,
+  stdio: 'ignore',
+})
+
+const results = []
+const check = (name, ok, detail = '') => {
+  results.push({ name, ok })
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : detail ? '  -> ' + detail : ''}`)
+}
+
+let browser
+try {
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(`http://127.0.0.1:${PORT}/`)).ok) break } catch {}
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  const channel = process.env.E2E_CHANNEL || 'msedge'
+  browser = await chromium.launch({ channel })
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    acceptDownloads: true,
+  })
+  const page = await ctx.newPage()
+  const errors = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('dialog', (d) => d.accept())
+  const url = `http://127.0.0.1:${PORT}/`
+  const nav = (tab) => page.locator('nav button', { hasText: tab }).click()
+  const shot = (n) => page.screenshot({ path: join(shots, n + '.png') })
+
+  await page.goto(url)
+  await page.getByText('Start empty workout').waitFor()
+  check('app loads, start screen shows built-in workouts', (await page.getByText('Push').count()) > 0)
+  await shot('01-start')
+
+  // --- Log session 1 via empty workout
+  const logSession = async (weight, reps, sets) => {
+    await page.getByText('Start empty workout').click()
+    await page.getByPlaceholder('Search exercises').fill('Barbell Bench')
+    await page.locator('.sheet .pick').filter({ has: page.getByText('Barbell Bench Press', { exact: true }) }).click()
+    for (let i = 0; i < sets; i++) {
+      await page.locator('label:has-text("Weight") input').fill(String(weight))
+      await page.locator('label:has-text("Reps") input').fill(String(reps))
+      await page.getByRole('button', { name: 'Add set' }).click()
+    }
+  }
+  await logSession(135, 12, 2)
+  check('sets appear in Logged sets', (await page.getByText('135 lb × 12').count()) >= 2)
+  await shot('02-logging')
+
+  // draft survives reload
+  await page.reload()
+  await page.getByText('Logged sets').waitFor()
+  check('in-progress workout survives reload', (await page.getByText('135 lb × 12').count()) >= 2)
+
+  await page.getByRole('button', { name: 'Finish workout' }).click()
+  await page.getByText('Start empty workout').waitFor()
+  check('finish returns to start screen', true)
+
+  // --- Session 2: suggestion should be +5 lb (all sets hit 12)
+  await page.getByText('Start empty workout').click()
+  await page.getByPlaceholder('Search exercises').fill('Barbell Bench')
+  await page.locator('.sheet .pick').filter({ has: page.getByText('Barbell Bench Press', { exact: true }) }).click()
+  const sugText = await page.getByText(/Suggested:/).innerText()
+  check('suggestion shows progression (140 lb)', /140 lb/.test(sugText), sugText)
+  check('inputs prefilled with suggestion', (await page.locator('label:has-text("Weight") input').inputValue()) === '140')
+  await shot('03-suggestion')
+  await page.getByRole('button', { name: 'Add set' }).click()
+  await page.getByRole('button', { name: 'Finish workout' }).click()
+  await page.getByText('Start empty workout').waitFor()
+
+  // --- History
+  await nav('History')
+  await page.getByText(/sets ·/).first().waitFor()
+  check('history lists 2 sessions', (await page.getByText(/sets ·/).count()) === 2)
+  await page.getByText(/sets ·/).first().click()
+  check('session expands with set detail', (await page.getByText('140 lb × 8').count()) + (await page.getByText('140 lb × 12').count()) > 0)
+  await shot('04-history')
+
+  // --- Progress
+  await nav('Progress')
+  await page.getByText('Top set weight').waitFor()
+  await page.waitForTimeout(500)
+  check('progress renders charts (canvas)', (await page.locator('canvas').count()) >= 2)
+  await shot('05-progress')
+
+  // --- Template start
+  await nav('Workout')
+  await page.locator('.card', { hasText: 'Push' }).first().getByRole('button', { name: 'Start', exact: true }).click()
+  await page.getByText('Exercises').first().waitFor()
+  check('template starts with planned exercises', (await page.locator('.pick').count()) >= 3)
+  await shot('06-template')
+  await page.getByRole('button', { name: 'Discard' }).click()
+  await page.getByText('Start empty workout').waitFor()
+  check('discard works', true)
+
+  // --- Library: custom exercise, unit toggle, backup
+  await nav('Library')
+  await page.getByPlaceholder('Name').fill('Zercher Squat')
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await page.getByText('Zercher Squat').waitFor()
+  check('custom exercise added', true)
+  await page.locator('.seg button', { hasText: 'kg' }).click()
+  await nav('History')
+  await page.getByText(/sets ·/).first().click()
+  check('unit toggle converts display (kg)', (await page.getByText(/kg ×/).count()) > 0)
+  await page.locator('.seg').count()
+  await nav('Library')
+  await page.locator('.seg button', { hasText: 'lb' }).click()
+  await shot('07-library')
+
+  const [dl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export backup' }).click(),
+  ])
+  const path = join(out, 'backup.json')
+  await dl.saveAs(path)
+  const backup = JSON.parse(readFileSync(path, 'utf8'))
+  check('export contains sessions + custom exercise', backup.sessions.length === 2 && backup.exercises.some((e) => e.name === 'Zercher Squat'))
+
+  // import into a fresh browser context (empty DB)
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const p2 = await ctx2.newPage()
+  await p2.goto(url)
+  await p2.locator('nav button', { hasText: 'Library' }).click()
+  await p2.locator('input[type=file]').setInputFiles(path)
+  await p2.getByText(/Imported 2 sessions/).waitFor()
+  await p2.reload()
+  await p2.locator('nav button', { hasText: 'History' }).click()
+  await p2.getByText(/sets ·/).first().waitFor()
+  check('import restores sessions in a fresh profile', (await p2.getByText(/sets ·/).count()) === 2)
+
+  // bad file rejected
+  await p2.locator('nav button', { hasText: 'Library' }).click()
+  await p2.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') })
+  await p2.getByText(/not a Workout Tracker backup/).waitFor()
+  check('invalid backup file is rejected with a message', true)
+
+  // layout sanity: no horizontal overflow on any tab
+  for (const t of ['Workout', 'History', 'Progress', 'Library']) {
+    await nav(t)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+    check(`no horizontal overflow on ${t}`, !overflow)
+  }
+
+  check('no console/page errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+} catch (e) {
+  check('script ran to completion', false, String(e).split('\n')[0])
+} finally {
+  await browser?.close()
+  try { execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }) } catch {}
+}
+const failed = results.filter((r) => !r.ok).length
+console.log(`\n${results.length - failed}/${results.length} passed. Screenshots: ${shots}`)
+process.exit(failed ? 1 : 0)
