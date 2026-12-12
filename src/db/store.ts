@@ -1,6 +1,7 @@
 import { dbPromise } from './db'
+import { BUILTIN_TEMPLATES } from './builtinTemplates'
 import { SEED_EXERCISES, slug } from './seed'
-import type { Exercise, SetEntry, Session } from './types'
+import type { Exercise, SetEntry, Session, WorkoutTemplate } from './types'
 
 /** Insert any built-in exercises that are missing. Safe to call on every launch. */
 export async function ensureSeeded() {
@@ -10,6 +11,11 @@ export async function ensureSeeded() {
     if (!(await tx.store.get(ex.id))) await tx.store.put(ex)
   }
   await tx.done
+  const ttx = db.transaction('templates', 'readwrite')
+  for (const t of BUILTIN_TEMPLATES) {
+    if (!(await ttx.store.get(t.id))) await ttx.store.put(t)
+  }
+  await ttx.done
 }
 
 export async function listExercises(): Promise<Exercise[]> {
@@ -49,4 +55,17 @@ export async function lastSetsFor(exerciseId: string): Promise<SetEntry[]> {
     if (sets.length) return sets
   }
   return []
+}
+
+export async function listTemplates(): Promise<WorkoutTemplate[]> {
+  const all = await (await dbPromise).getAll('templates')
+  return all.sort((a, b) => Number(b.builtIn) - Number(a.builtIn) || a.name.localeCompare(b.name))
+}
+
+export async function saveTemplate(t: WorkoutTemplate) {
+  await (await dbPromise).put('templates', t)
+}
+
+export async function deleteTemplate(id: string) {
+  await (await dbPromise).delete('templates', id)
 }
