@@ -1,0 +1,21 @@
+.rest {
+  position: sticky; top: calc(env(safe-area-inset-top) + var(--s-2)); z-index: 5;
+  display: flex; align-items: center; gap: var(--s-3);
+  margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-3);
+  min-height: 56px; border-radius: 16px;
+  background: rgba(22, 22, 30, 0.85); border: 1px solid var(--accent-soft);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.rest-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+.rest-clock { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; flex: 1; }
+.rest-actions { display: flex; gap: var(--s-2); }
+.rest-actions button {
+  min-height: 40px; padding: 0 var(--s-3); border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06); color: var(--text); font-size: 14px; font-weight: 600;
+}
+.rest-actions button:active { transform: scale(0.96); }
+.rest-done { border-color: var(--success); }
+.rest-done .rest-clock, .rest-done .rest-label { color: var(--success); }
+.rest-idle { opacity: 0.8; }
+.rest-idle .rest-clock { font-size: 15px; font-weight: 500; color: var(--muted); }

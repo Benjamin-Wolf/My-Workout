@@ -6,6 +6,10 @@ import type { Exercise, Session, SetEntry, TemplateExercise, WorkoutTemplate } f
 import { lastSetsFrom, suggest } from '../../lib/suggest'
 import { toDisplay, toKg } from '../../units'
 import { useUnit } from '../../useUnit'
+import { backupNudge, readLastBackup } from '../../backup/nudge'
+import { DEFAULT_REST_SECONDS } from '../../lib/rest'
+import { useWakeLock } from '../../lib/useWakeLock'
+import RestTimer from './RestTimer'
 import TemplateBuilder from './TemplateBuilder'
 
 const DRAFT_KEY = 'draft-session'
@@ -58,6 +62,8 @@ export default function Workout() {
   const [picking, setPicking] = useState(false)
   const entryCard = useRef<HTMLDivElement>(null)
   const [building, setBuilding] = useState<{ t: WorkoutTemplate; isNew: boolean } | null>(null)
+  const [restEndsAt, setRestEndsAt] = useState<number | null>(null)
+  useWakeLock(!!draft)
 
   const reload = () => {
     listTemplates().then(setTemplates)
@@ -127,6 +133,7 @@ export default function Workout() {
     if (!exerciseId || !(w >= 0) || !(r > 0)) return
     const set: SetEntry = { exerciseId, weightKg: toKg(w, unit), reps: r }
     setDraft((d) => (d ? { ...d, sets: [...d.sets, set] } : d))
+    setRestEndsAt(Date.now() + DEFAULT_REST_SECONDS * 1000)
   }
 
   const removeSet = (i: number) => setDraft((d) => (d ? { ...d, sets: d.sets.filter((_, idx) => idx !== i) } : d))
@@ -141,6 +148,7 @@ export default function Workout() {
       sets: draft.sets,
     })
     setDraft(null)
+    setRestEndsAt(null)
     setExerciseId('')
     reload()
   }
@@ -148,6 +156,7 @@ export default function Workout() {
   const discard = () => {
     if (confirm('Discard this workout?')) {
       setDraft(null)
+      setRestEndsAt(null)
       setExerciseId('')
     }
   }
@@ -168,12 +177,19 @@ export default function Workout() {
 
   // ---- No workout in progress: start screen ----
   if (!draft) {
+    const nudge = backupNudge({
+      now: today.getTime(),
+      lastBackupAt: readLastBackup(),
+      firstSessionAt: sessions.length ? sessions[sessions.length - 1].startedAt : null,
+      sessionCount: sessions.length,
+    })
     return (
       <>
         <h1>Workout</h1>
         <div className="page-sub">
           {today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
         </div>
+        {nudge && <div className="nudge" role="status">{nudge}</div>}
         <button className="start-cta" onClick={() => setPicking(true)}>
           <span>
             <b>Start empty workout</b>
@@ -255,6 +271,11 @@ export default function Workout() {
   return (
     <>
       <h1>{template?.name ?? 'Workout'}</h1>
+      <RestTimer
+        endsAt={restEndsAt}
+        onAdjust={(s) => setRestEndsAt((t) => (t === null ? t : t + s * 1000))}
+        onDismiss={() => setRestEndsAt(null)}
+      />
       <div className="page-sub">
         <span className="pill accent">
           {draft.sets.length} {draft.sets.length === 1 ? 'set' : 'sets'} logged

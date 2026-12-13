@@ -2,11 +2,18 @@ import { useRef, useState } from 'react'
 import { useUnit } from '../useUnit'
 import './backup.css'
 import { exportBackupText, importBackupText } from './io'
+import { LAST_BACKUP_KEY, readLastBackup } from './nudge'
 
 export default function Backup() {
   const { unit } = useUnit()
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
+  const [lastBackup, setLastBackup] = useState(readLastBackup)
+  const markBackedUp = () => {
+    const now = Date.now()
+    localStorage.setItem(LAST_BACKUP_KEY, String(now))
+    setLastBackup(now)
+  }
 
   const doExport = async () => {
     const text = await exportBackupText(unit)
@@ -17,6 +24,7 @@ export default function Backup() {
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file] })
+        markBackedUp()
         setMsg('Backup shared.')
         return
       } catch (e) {
@@ -29,6 +37,7 @@ export default function Backup() {
     a.download = file.name
     a.click()
     URL.revokeObjectURL(url)
+    markBackedUp()
     setMsg('Backup downloaded.')
   }
 
@@ -47,6 +56,7 @@ export default function Backup() {
     <section className="bk">
       <h2>Backup</h2>
       <div className="bk-card">
+        <p className="bk-note">{lastBackup ? `Last backup: ${new Date(lastBackup).toLocaleDateString()}. ` : "Never backed up. "}</p>
         <p className="bk-note">Your data lives only on this phone. Export a copy now and then so a lost phone is not a lost history.</p>
         <button className="bk-row" onClick={doExport}>
           <span className="bk-ico bk-up">

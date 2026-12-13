@@ -75,6 +75,11 @@ try {
   }
   await logSession(135, 12, 2)
   check('sets appear in Logged sets', (await page.getByText('135 lb × 12').count()) >= 2)
+  check('rest timer starts after adding a set', (await page.locator('.rest-clock').innerText()).match(/^\d:\d\d$/) !== null)
+  await shot('02b-rest-timer')
+  await page.getByRole('button', { name: 'Add 15 seconds' }).click()
+  await page.getByRole('button', { name: 'Dismiss rest timer' }).click()
+  check('rest timer can be dismissed', (await page.getByText('Timer starts when you log a set').count()) === 1)
   await shot('02-logging')
 
   // draft survives reload
@@ -160,6 +165,8 @@ try {
   const path = join(out, 'backup.json')
   await dl.saveAs(path)
   const backup = JSON.parse(readFileSync(path, 'utf8'))
+  await page.getByText(/Last backup:/).waitFor()
+  check('export records last backup date', true)
   check('export contains sessions + custom exercise', backup.sessions.length === 2 && backup.exercises.some((e) => e.name === 'Zercher Squat'))
 
   // import into a fresh browser context (empty DB)

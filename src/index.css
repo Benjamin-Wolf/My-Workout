@@ -400,3 +400,9 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .chart-tip[hidden] { display: none; }
 .u-over { touch-action: pan-y; }
 button.primary svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+.nudge {
+  margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); border-radius: 14px;
+  background: var(--accent-soft); border: 1px solid rgba(124, 92, 255, 0.35);
+  color: var(--text); font-size: 14px; line-height: 1.4;
+}
