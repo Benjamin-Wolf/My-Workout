@@ -3,7 +3,7 @@ import { addExercise, deleteExercise, listExercises } from '../../db/store'
 import Backup from '../../backup/Backup'
 import ThemePicker from '../../components/ThemePicker'
 import type { Exercise } from '../../db/types'
-import { TrashIcon } from '../../components/Icons'
+import SwipeRow from '../../components/SwipeRow'
 import { useUnit } from '../../useUnit'
 import '../../components/micro.css'
 import './library.css'
@@ -91,24 +91,28 @@ export default function Library() {
             <span>{list.length}</span>
           </div>
           <div className="lib-list">
-            {list.map((e) => (
-              <div key={e.id} className="lib-item">
-                <span className="lib-item-name">{e.name}</span>
-                {e.builtIn ? null : <span className="lib-custom">Custom</span>}
-                {!e.builtIn && (
-                  <button
-                    className="icon danger"
-                    aria-label={`Delete ${e.name}`}
-                    onClick={async () => {
-                      await deleteExercise(e.id)
-                      refresh()
-                    }}
-                  >
-                    <TrashIcon />
-                  </button>
-                )}
-              </div>
-            ))}
+            {list.map((e) => {
+              const row = (
+                <div className="lib-item">
+                  <span className="lib-item-name">{e.name}</span>
+                  {e.builtIn ? null : <span className="lib-custom">Custom</span>}
+                </div>
+              )
+              return e.builtIn ? (
+                <div key={e.id}>{row}</div>
+              ) : (
+                <SwipeRow
+                  key={e.id}
+                  label={e.name}
+                  onDelete={async () => {
+                    await deleteExercise(e.id)
+                    refresh()
+                  }}
+                >
+                  {row}
+                </SwipeRow>
+              )
+            })}
           </div>
         </section>
       ))}

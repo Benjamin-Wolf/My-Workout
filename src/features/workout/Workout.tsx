@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
-import { CloseIcon, MinusIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
-import { listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
+import { MinusIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
+import { deleteTemplate, listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
 import type { Exercise, Session, SetEntry, TemplateExercise, WorkoutTemplate } from '../../db/types'
 import { lastSetsFrom, suggest } from '../../lib/suggest'
 import { toDisplay, toKg } from '../../units'
@@ -9,6 +9,7 @@ import { useUnit } from '../../useUnit'
 import { backupNudge, readLastBackup } from '../../backup/nudge'
 import { DEFAULT_REST_SECONDS } from '../../lib/rest'
 import { useWakeLock } from '../../lib/useWakeLock'
+import SwipeRow from '../../components/SwipeRow'
 import RestTimer from './RestTimer'
 import TemplateBuilder from './TemplateBuilder'
 import './workout.css'
@@ -200,7 +201,17 @@ export default function Workout() {
         </button>
         <h2>Workouts</h2>
         {templates.map((t) => (
-          <div key={t.id} className="card stack tpl">
+          <SwipeRow
+            key={t.id}
+            className="sw-card sw-round"
+            label={t.name}
+            disabled={t.builtIn}
+            onDelete={async () => {
+              await deleteTemplate(t.id)
+              reload()
+            }}
+          >
+          <div className="card stack tpl">
             <div>
               <div className="tpl-top">
                 <span className="tpl-badge">
@@ -235,6 +246,7 @@ export default function Workout() {
               )}
             </div>
           </div>
+          </SwipeRow>
         ))}
         <button className="card row pick add" onClick={() => setBuilding({ t: blankTemplate(), isNew: true })}>
           <span>+ New custom workout</span>
@@ -461,7 +473,8 @@ export default function Workout() {
       )}
       <div className="log rows">
         {draft.sets.map((s, i) => (
-          <div key={i} className="log-row">
+          <SwipeRow key={i} label={`set ${i + 1}`} onDelete={() => removeSet(i)}>
+          <div className="log-row">
             <span className="idx">{String(i + 1).padStart(2, '0')}</span>
             <span className="grow">
               <span className="cap log-ex">{nameOf(s.exerciseId)}</span>
@@ -478,10 +491,8 @@ export default function Workout() {
               </span>
             </span>
             <span className="vol num">{fmt(vol(s.weightKg, s.reps))}</span>
-            <button className="icon" onClick={() => removeSet(i)} aria-label={`Remove set ${i + 1}`}>
-              <CloseIcon />
-            </button>
           </div>
+          </SwipeRow>
         ))}
       </div>
       <div className="finish-zone">

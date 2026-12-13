@@ -1,6 +1,6 @@
 # Design system
 
-"Bold, data-first". Dark only, flat, system font stack (SF on iPhone), no icon/CSS libraries. All tokens are CSS variables at the top of `src/index.css`; icons are inline SVG in `src/components/Icons.tsx`. Direction chosen from mockups A (layout), B (suggestion tile) and C (colorway + live tracker); the throwaway mockups are in `public/mockups/`.
+"Bold, data-first". Dark only, flat, system font stack (SF on iPhone), no icon/CSS libraries. All tokens are CSS variables at the top of `src/index.css`; icons are inline SVG in `src/components/Icons.tsx`. Direction chosen from mockups A (layout), B (suggestion tile) and C (colorway + live tracker).
 
 ## Tokens
 - Surfaces: `--bg` #0B0A0A (warm charcoal-black) < `--surface` #141211 < `--surface-2` #1C1917 < `--surface-3` #2B2622. Hairlines `--border` #2A2623 / `--border-strong` #3A3531 (1px). Separation comes from hairlines, not shadows. No glows, blurs or gradient washes; `--hi`, `--shadow-*`, `--glow`, `--grad-*` remain only as no-op aliases. The single gradient is `--grad-add`, on the Add set bar.
@@ -28,3 +28,6 @@ The background stays warm black; only the accent changes. Presets are grouped So
 - `--accent-stops`: comma list of gradient stops; the chart line reads it to draw a gradient stroke.
 - Others derived from `--accent`: `--accent-strong` (pressed), `--accent-hover`, `--accent-text`, `--accent-soft`, `--on-accent` (text on the fill).
 Matte presets are flat, desaturated solids. To add a preset, append to `ACCENTS`.
+
+## Swipe to delete (src/components/SwipeRow.tsx)
+Anything deletable is wrapped in `SwipeRow`: swipe left to reveal a red Delete action, tap it to delete. Used for history sessions and their sets, logged sets in a workout, custom exercises, custom workouts (start screen) and builder exercises. Horizontal drags only (vertical scrolling is untouched); a nested row wins over its parent; inputs are ignored. A real Delete button is always in the DOM (focusing it reveals it) for keyboard / screen-reader access. Built-in exercises and workouts are not swipeable. Cards should use `className="sw-card sw-round"` so the red strip matches the card.

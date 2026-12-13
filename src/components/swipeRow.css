@@ -1,0 +1,14 @@
+.sw { position: relative; overflow: hidden; }
+.sw-round { border-radius: var(--r-md); }
+/* Cards own their bottom spacing outside the swipe area so the red strip matches the card height. */
+.sw-card { margin-bottom: var(--s-2); }
+.sw-card > .sw-body > .card { margin-bottom: 0; }
+.sw-body { position: relative; touch-action: pan-y; transition: transform 200ms var(--ease); }
+.sw-body.drag { transition: none; user-select: none; -webkit-user-select: none; }
+.sw-action { position: absolute; top: 0; right: 0; bottom: 0; overflow: hidden; background: var(--danger); transition: width 200ms var(--ease); }
+.sw-action.drag { transition: none; }
+.sw-del {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 88px; min-height: 0; border: 0; border-radius: 0;
+  background: transparent; color: #1a0505; font-size: var(--fs-sm); font-weight: 800; letter-spacing: 0.02em;
+}
+.sw-del:focus-visible { outline: 2px solid #1a0505; outline-offset: -4px; }

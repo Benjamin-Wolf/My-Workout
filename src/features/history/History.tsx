@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ChevronIcon, ClockIcon, PencilIcon, TrashIcon } from '../../components/Icons'
+import { ChevronIcon, ClockIcon, PencilIcon } from '../../components/Icons'
+import SwipeRow from '../../components/SwipeRow'
 import { deleteSession, listExercises, listSessions, saveSession } from '../../db/store'
 import type { Exercise, Session } from '../../db/types'
 import { removeSetAt, updateSet } from '../../lib/sessions'
@@ -117,7 +118,15 @@ export default function History() {
             const mins = sessionMinutes(s)
             const top = topSetOf(s)
             return (
-              <div key={s.id} className={`sess${isOpen ? ' open' : ''}`}>
+              <SwipeRow
+                key={s.id}
+                label={`session on ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`}
+                onDelete={async () => {
+                  await deleteSession(s.id)
+                  refresh()
+                }}
+              >
+              <div className={`sess${isOpen ? ' open' : ''}`}>
                 <button className="plain sess-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)}>
                   <span className="sess-date" aria-hidden="true">
                     <b className="mn">{String(d.getDate()).padStart(2, '0')}</b>
@@ -192,7 +201,14 @@ export default function History() {
                                     </div>
                                   )
                                 return (
-                                  <div key={i} className={`hset${top === x ? ' pk' : ''}`}>
+                                  <SwipeRow
+                                    key={i}
+                                    label={`set ${n}`}
+                                    onDelete={() => {
+                                      if (s.sets.length > 1 || confirm('Delete last set and the session?')) persist(removeSetAt(s, i))
+                                    }}
+                                  >
+                                  <div className={`hset${top === x ? ' pk' : ''}`}>
                                     <span className="hset-n">{n}</span>
                                     <span className="hset-line mn">
                                       {toDisplay(x.weightKg, unit)} {unit} <em>×</em> {x.reps}
@@ -202,38 +218,19 @@ export default function History() {
                                     <button className="icon" aria-label={`Edit set ${n}`} onClick={() => startEdit(s, i)}>
                                       <PencilIcon />
                                     </button>
-                                    <button
-                                      className="icon danger"
-                                      aria-label={`Delete set ${n}`}
-                                      onClick={() => {
-                                        if (confirm(s.sets.length === 1 ? 'Delete last set and the session?' : 'Delete this set?'))
-                                          persist(removeSetAt(s, i))
-                                      }}
-                                    >
-                                      <TrashIcon />
-                                    </button>
                                   </div>
+                                  </SwipeRow>
                                 )
                               })}
                             </div>
                           </div>
                         )
                       })}
-                      <button
-                        className="hs-btn danger sess-del"
-                        onClick={async () => {
-                          if (confirm('Delete this session?')) {
-                            await deleteSession(s.id)
-                            refresh()
-                          }
-                        }}
-                      >
-                        Delete session
-                      </button>
                     </div>
                   </div>
                 </div>
               </div>
+              </SwipeRow>
             )
           })}
         </section>

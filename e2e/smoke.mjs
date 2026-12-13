@@ -52,6 +52,18 @@ try {
   const url = `http://127.0.0.1:${PORT}/`
   const nav = (tab) => page.locator('nav button', { hasText: tab }).click()
   const shot = (n) => page.screenshot({ path: join(shots, n + '.png') })
+  // Drag a row to the left with the mouse (pointer events), like a finger swipe.
+  const swipeLeft = async (pg, loc, dist = 120) => {
+    await loc.scrollIntoViewIfNeeded()
+    const b = await loc.boundingBox()
+    const y = b.y + b.height / 2
+    const x0 = b.x + b.width - 24
+    await pg.mouse.move(x0, y)
+    await pg.mouse.down()
+    for (let i = 1; i <= 8; i++) await pg.mouse.move(x0 - (dist * i) / 8, y)
+    await pg.mouse.up()
+    await pg.waitForTimeout(300)
+  }
 
   await page.goto(url)
   await page.getByText('Start empty workout').waitFor()
@@ -80,6 +92,12 @@ try {
   await page.getByRole('button', { name: 'Add 15 seconds' }).click()
   await page.getByRole('button', { name: 'Dismiss rest timer' }).click()
   check('rest timer can be dismissed', (await page.getByText('Starts after a set').count()) === 1 && (await page.locator('.rest-clock').innerText()) === '0:00')
+  await swipeLeft(page, page.locator('.log-row').first())
+  await shot('02c-swipe-open')
+  await page.getByRole('button', { name: 'Delete set 1' }).click()
+  check('swipe-to-delete removes a logged set', (await page.locator('.log-row').count()) === 1)
+  await page.getByRole('button', { name: 'Add set' }).click()
+  check('set can be re-added after delete', (await page.locator('.log-row').count()) === 2)
   await shot('02-logging')
 
   // draft survives reload
@@ -149,6 +167,14 @@ try {
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await page.getByText('Zercher Squat').waitFor()
   check('custom exercise added', true)
+  await page.getByPlaceholder('Name').fill('Temp Lift')
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await page.getByText('Temp Lift').waitFor()
+  await swipeLeft(page, page.locator('.sw', { hasText: 'Temp Lift' }).locator('.lib-item'))
+  await page.getByRole('button', { name: 'Delete Temp Lift' }).click()
+  await page.waitForTimeout(300)
+  check('swipe-to-delete removes a custom exercise', (await page.getByText('Temp Lift').count()) === 0)
+  check('built-in exercises are not swipeable', (await page.locator('.sw', { hasText: 'Barbell Bench Press' }).count()) === 0)
   await page.locator('.lib-seg button', { hasText: 'kg' }).click()
   await nav('History')
   await page.getByText(/sets? ·/).first().click()
@@ -203,6 +229,10 @@ try {
   await p2.locator('nav button', { hasText: 'History' }).click()
   await p2.getByText(/sets? ·/).first().waitFor()
   check('import restores sessions in a fresh profile', (await p2.getByText(/sets? ·/).count()) === 2)
+  await swipeLeft(p2, p2.locator('.sess-head').first())
+  await p2.getByRole('button', { name: /Delete session/ }).first().click()
+  await p2.waitForTimeout(400)
+  check('swipe-to-delete removes a history session', (await p2.getByText(/sets? ·/).count()) === 1)
 
   // bad file rejected
   await p2.locator('nav button', { hasText: 'Library' }).click()
@@ -219,7 +249,7 @@ try {
 
   check('no console/page errors', errors.length === 0, errors.slice(0, 3).join(' | '))
 } catch (e) {
-  check('script ran to completion', false, String(e).split('\n')[0])
+  check('script ran to completion', false, String(e).split('\n').slice(0, 6).join(' / '))
 } finally {
   await browser?.close()
   try { execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }) } catch {}

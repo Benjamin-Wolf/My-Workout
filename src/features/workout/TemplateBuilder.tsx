@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
-import { CloseIcon, DownIcon, UpIcon } from '../../components/Icons'
+import { DownIcon, UpIcon } from '../../components/Icons'
+import SwipeRow from '../../components/SwipeRow'
 import { deleteTemplate, saveTemplate } from '../../db/store'
 import type { Exercise, TemplateExercise, WorkoutTemplate } from '../../db/types'
 
@@ -52,7 +53,8 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
         </div>
       )}
       {items.map((it, i) => (
-        <div key={i} className="card stack">
+        <SwipeRow key={i} className="sw-card sw-round" label={nameOf(it.exerciseId)} onDelete={() => setItems((l) => l.filter((_, idx) => idx !== i))}>
+        <div className="card stack">
           <div className="row">
             <span className="card-title grow">{nameOf(it.exerciseId)}</span>
             <span className="row" style={{ gap: 0 }}>
@@ -61,13 +63,6 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
               </button>
               <button className="icon" onClick={() => move(i, 1)} aria-label="Move down" disabled={i === items.length - 1}>
                 <DownIcon />
-              </button>
-              <button
-                className="icon danger"
-                onClick={() => setItems((l) => l.filter((_, idx) => idx !== i))}
-                aria-label={`Remove ${nameOf(it.exerciseId)}`}
-              >
-                <CloseIcon />
               </button>
             </span>
           </div>
@@ -90,6 +85,7 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
             </label>
           </div>
         </div>
+        </SwipeRow>
       ))}
       <button className="card row pick add" onClick={() => setPicking(true)}>
         <span>+ Add exercise</span>
