@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
-import { MinusIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
+import { MinusIcon, PencilIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
 import { deleteTemplate, listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
 import type { Exercise, Session, SetEntry, TemplateExercise, WorkoutTemplate } from '../../db/types'
+import { moveSet, updateSet } from '../../lib/sessions'
 import { lastSetsFrom, suggest } from '../../lib/suggest'
 import { toDisplay, toKg } from '../../units'
 import { useUnit } from '../../useUnit'
@@ -62,6 +63,11 @@ export default function Workout() {
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
   const [picking, setPicking] = useState(false)
+  // Logged set being edited (index) and whether its exercise picker is open.
+  const [editIdx, setEditIdx] = useState<number | null>(null)
+  const [eWeight, setEWeight] = useState('')
+  const [eReps, setEReps] = useState('')
+  const [movingIdx, setMovingIdx] = useState<number | null>(null)
   const entryCard = useRef<HTMLDivElement>(null)
   const [building, setBuilding] = useState<{ t: WorkoutTemplate; isNew: boolean } | null>(null)
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null)
@@ -136,6 +142,34 @@ export default function Workout() {
     const set: SetEntry = { exerciseId, weightKg: toKg(w, unit), reps: r }
     setDraft((d) => (d ? { ...d, sets: [...d.sets, set] } : d))
     setRestEndsAt(Date.now() + DEFAULT_REST_SECONDS * 1000)
+  }
+
+  const startEditSet = (i: number) => {
+    const s = draft?.sets[i]
+    if (!s) return
+    setEditIdx(i)
+    setEWeight(String(toDisplay(s.weightKg, unit)))
+    setEReps(String(s.reps))
+  }
+  const saveEditSet = () => {
+    const w = parseFloat(eWeight)
+    const r = parseInt(eReps, 10)
+    if (editIdx === null || !(w >= 0) || !(r > 0)) return
+    setDraft((d) => (d ? updateSet(d, editIdx, toKg(w, unit), r) : d))
+    setEditIdx(null)
+  }
+  const moveEditedSet = (id: string) => {
+    if (movingIdx === null) return
+    const i = movingIdx
+    setDraft((d) => {
+      if (!d) return d
+      const moved = moveSet(d, i, id)
+      const plan = d.plan.some((p) => p.exerciseId === id)
+        ? d.plan
+        : [...d.plan, { exerciseId: id, targetSets: 0, targetReps: 0 }]
+      return { ...moved, plan }
+    })
+    setMovingIdx(null)
   }
 
   const removeSet = (i: number) => setDraft((d) => (d ? { ...d, sets: d.sets.filter((_, idx) => idx !== i) } : d))
@@ -473,6 +507,31 @@ export default function Workout() {
       )}
       <div className="log rows">
         {draft.sets.map((s, i) => (
+          editIdx === i ? (
+            <div key={i} className="log-edit">
+              <div className="log-edit-inputs">
+                <label>
+                  <span className="cap">Weight ({unit})</span>
+                  <input inputMode="decimal" value={eWeight} onChange={(e) => setEWeight(e.target.value)} />
+                </label>
+                <label>
+                  <span className="cap">Reps</span>
+                  <input inputMode="numeric" value={eReps} onChange={(e) => setEReps(e.target.value)} />
+                </label>
+              </div>
+              <button className="log-edit-btn" onClick={() => setMovingIdx(i)}>
+                Exercise: {nameOf(s.exerciseId)} · change
+              </button>
+              <div className="log-edit-actions">
+                <button className="log-edit-btn" onClick={() => setEditIdx(null)}>
+                  Cancel
+                </button>
+                <button className="log-edit-btn solid" onClick={saveEditSet}>
+                  Save set
+                </button>
+              </div>
+            </div>
+          ) : (
           <SwipeRow key={i} label={`set ${i + 1}`} onDelete={() => removeSet(i)}>
           <div className="log-row">
             <span className="idx">{String(i + 1).padStart(2, '0')}</span>
@@ -491,8 +550,12 @@ export default function Workout() {
               </span>
             </span>
             <span className="vol num">{fmt(vol(s.weightKg, s.reps))}</span>
+            <button className="icon" aria-label={`Edit set ${i + 1}`} onClick={() => startEditSet(i)}>
+              <PencilIcon />
+            </button>
           </div>
           </SwipeRow>
+          )
         ))}
       </div>
       <div className="finish-zone">
@@ -512,6 +575,14 @@ export default function Workout() {
             setPicking(false)
             addToPlan(e.id)
           }}
+        />
+      )}
+      {movingIdx !== null && (
+        <ExercisePicker
+          title="Change exercise"
+          exercises={exercises}
+          onClose={() => setMovingIdx(null)}
+          onPick={(e) => moveEditedSet(e.id)}
         />
       )}
     </>

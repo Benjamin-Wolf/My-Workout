@@ -22,3 +22,6 @@ Sleek, dark, minimal. Bottom tab bar: Workout, History, Progress, Library.
 - **Rest timer:** a bar at the top of an active workout; starts at 90 s after each logged set, with -15s / +15s / Skip. Idle hint when not running, so layout never shifts (`src/features/workout/RestTimer.tsx`, `src/lib/rest.ts`).
 - **Keep screen awake:** Screen Wake Lock while a workout is in progress (`src/lib/useWakeLock.ts`); best effort, ignored where unsupported.
 - **Backup reminder:** the Workout start screen nags when there are workouts and no backup in 14+ days; the last export date is kept in localStorage `last-backup-at` (`src/backup/nudge.ts`).
+
+## Editing logged sets
+In-progress workout and History both let you edit weight/reps and change a set's exercise (History also moves a whole exercise block).

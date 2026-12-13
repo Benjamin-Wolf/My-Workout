@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ChevronIcon, ClockIcon, PencilIcon } from '../../components/Icons'
+import ExercisePicker from '../../components/ExercisePicker'
 import SwipeRow from '../../components/SwipeRow'
 import { deleteSession, listExercises, listSessions, saveSession } from '../../db/store'
 import type { Exercise, Session } from '../../db/types'
-import { removeSetAt, updateSet } from '../../lib/sessions'
+import { moveExercise, moveSet, removeSetAt, updateSet } from '../../lib/sessions'
 import {
   formatCompact,
   formatMinutes,
@@ -27,6 +28,8 @@ export default function History() {
   const [editing, setEditing] = useState<{ sid: string; i: number } | null>(null)
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
+  // Changing exercise: a single set (index) or every set of an exercise block.
+  const [moving, setMoving] = useState<{ s: Session; from: string; index?: number } | null>(null)
 
   const refresh = () => listSessions().then(setSessions)
   useEffect(() => {
@@ -168,9 +171,18 @@ export default function History() {
                         return (
                           <div key={exId} className="ex-block">
                             <h3>
-                              {nameOf(exId)}
-                              <span className="mc">
-                                {count} {count === 1 ? 'set' : 'sets'}
+                              <span>{nameOf(exId)}</span>
+                              <span className="h3-r">
+                                <span className="mc">
+                                  {count} {count === 1 ? 'set' : 'sets'}
+                                </span>
+                                <button
+                                  className="icon"
+                                  aria-label={`Change exercise for ${nameOf(exId)}`}
+                                  onClick={() => setMoving({ s, from: exId })}
+                                >
+                                  <PencilIcon />
+                                </button>
                               </span>
                             </h3>
                             <div className="set-rows">
@@ -190,6 +202,9 @@ export default function History() {
                                           <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value)} />
                                         </label>
                                       </div>
+                                      <button className="hs-btn" onClick={() => setMoving({ s, from: exId, index: i })}>
+                                        Exercise: {nameOf(exId)} · change
+                                      </button>
                                       <div className="edit-actions">
                                         <button className="hs-btn" onClick={() => setEditing(null)}>
                                           Cancel
@@ -235,6 +250,18 @@ export default function History() {
           })}
         </section>
       ))}
+      {moving && (
+        <ExercisePicker
+          title="Change exercise"
+          exercises={exercises}
+          onClose={() => setMoving(null)}
+          onPick={(e) => {
+            const m = moving
+            setMoving(null)
+            persist(m.index === undefined ? moveExercise(m.s, m.from, e.id) : moveSet(m.s, m.index, e.id))
+          }}
+        />
+      )}
     </div>
   )
 }
