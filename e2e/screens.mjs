@@ -45,6 +45,7 @@ try {
   browser = await chromium.launch({ channel: process.env.E2E_CHANNEL || 'msedge' })
   const ctx = await browser.newContext({ viewport: { width: Number(process.env.VW) || 390, height: Number(process.env.VH) || 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   const page = await ctx.newPage()
+  if (process.env.ACCENT) await page.addInitScript((id) => localStorage.setItem('accent', id), process.env.ACCENT)
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))

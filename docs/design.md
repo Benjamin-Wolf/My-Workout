@@ -20,3 +20,11 @@
 - Pressed states darken (primary -> `--accent-strong`, rows -> `--surface`); no scale transforms. Disabled primary buttons go neutral grey. Icon-only buttons always carry an `aria-label`; focus uses a 2px `--accent-text` outline (inputs: accent border).
 - Charts (`LineChart.tsx`): one accent hue, recessive grid, touch/hover readout, min 4-day x span.
 - Empty states use the `.empty` block (icon, title, one line of guidance).
+
+## Accent themes (src/theme.ts)
+The background stays warm black; only the accent changes. Presets are grouped Solid / Gradient / Matte and chosen in Library > Appearance (stored in localStorage `accent`, applied at startup by `applyAccent`).
+- `--accent`: representative solid colour (text, borders, outlines, chart points).
+- `--accent-fill`: used wherever the accent is painted as a fill (buttons, bars, tab indicator, set blocks). A solid colour, or a left-to-right `linear-gradient` for gradient presets. Use `background: var(--accent-fill)`, not `var(--accent)`, for fills.
+- `--accent-stops`: comma list of gradient stops; the chart line reads it to draw a gradient stroke.
+- Others derived from `--accent`: `--accent-strong` (pressed), `--accent-hover`, `--accent-text`, `--accent-soft`, `--on-accent` (text on the fill).
+Matte presets are flat, desaturated solids. To add a preset, append to `ACCENTS`.

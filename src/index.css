@@ -19,6 +19,7 @@
 
   /* Accent: hot orange. Black text on --accent passes AA (7:1). */
   --accent: #ff5a1f;
+  --accent-fill: var(--accent); /* solid by default; gradient presets override with a linear-gradient */
   --accent-strong: #d9430e; /* pressed / hover */
   --accent-hover: #ff7a45;
   --accent-text: #ff8a5c; /* accent used as text on dark: 7.5:1 */
@@ -139,7 +140,7 @@ nav button {
 nav button svg { width: 22px; height: 22px; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
 nav button.active { color: var(--text); }
 nav button.active svg { color: var(--accent); }
-nav button.active::before { content: ''; position: absolute; top: -1px; left: 22%; right: 22%; height: 3px; background: var(--accent); }
+nav button.active::before { content: ''; position: absolute; top: -1px; left: 22%; right: 22%; height: 3px; background: var(--accent-fill); }
 nav button:active { background: var(--surface); }
 
 /* ---------- Cards: flat panels with a hairline ---------- */
@@ -155,7 +156,7 @@ nav button:active { background: var(--surface); }
 button.primary {
   display: flex; align-items: center; justify-content: center; gap: var(--s-2);
   width: 100%; min-height: 56px; padding: 0 var(--s-4); border: 0; border-radius: 8px;
-  background: var(--accent); color: var(--on-accent); font-size: var(--fs-lg); font-weight: 800; letter-spacing: 0.01em;
+  background: var(--accent-fill); color: var(--on-accent); font-size: var(--fs-lg); font-weight: 800; letter-spacing: 0.01em;
   margin-bottom: var(--s-2);
   transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
@@ -266,7 +267,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 .pill.accent { border-color: transparent; background: var(--accent-soft); color: var(--accent-text); }
 .pill svg { width: 12px; height: 12px; }
 .bar { height: 5px; border-radius: 1px; background: var(--surface-3); overflow: hidden; margin-top: var(--s-2); }
-.bar > i { display: block; height: 100%; background: var(--accent); transition: width 200ms var(--ease); }
+.bar > i { display: block; height: 100%; background: var(--accent-fill); transition: width 200ms var(--ease); }
 .bar.ok > i { background: var(--success); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {

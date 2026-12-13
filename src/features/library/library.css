@@ -17,7 +17,7 @@
   color: var(--text-2); font-size: var(--fs-sm); font-weight: 600;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
 .lib-groups button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
-.lib-add-btn { min-height: 52px; border: 0; border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent); font-size: var(--fs-lg); font-weight: 800;
+.lib-add-btn { min-height: 52px; border: 0; border-radius: var(--r-sm); background: var(--accent-fill); color: var(--on-accent); font-size: var(--fs-lg); font-weight: 800;
   transition: background var(--dur) var(--ease); }
 .lib-add-btn:active:not(:disabled) { background: var(--accent-strong); }
 .lib-add-btn:disabled { background: var(--surface-3); color: var(--muted); cursor: default; }

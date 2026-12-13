@@ -58,6 +58,7 @@ export default function LineChart({ times, values, label, suffix = '', height = 
     if (!el) return
     const font = `11px ${tok('--font-mono', 'ui-monospace, Menlo, monospace')}`
     const ACCENT = tok('--accent', '#ff5a1f')
+    const STOPS = tok('--accent-stops', '').split(',').map((x) => x.trim()).filter(Boolean)
     const AXIS = tok('--dim', '#8a837b')
     const GRID = tok('--border', '#2a2623')
     const BG = tok('--bg', '#0b0a0a')
@@ -227,7 +228,14 @@ export default function LineChart({ times, values, label, suffix = '', height = 
               {},
               {
                 label,
-                stroke: ACCENT,
+                stroke:
+                  STOPS.length > 1
+                    ? (u: uPlot) => {
+                        const g = u.ctx.createLinearGradient(u.bbox.left, 0, u.bbox.left + u.bbox.width, 0)
+                        STOPS.forEach((c, i) => g.addColorStop(i / (STOPS.length - 1), c))
+                        return g
+                      }
+                    : ACCENT,
                 width: 2.5,
                 paths: uPlot.paths.spline?.(),
                 fill: (u) => {

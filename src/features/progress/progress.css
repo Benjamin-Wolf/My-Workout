@@ -36,7 +36,7 @@
 
 .prog-pr { display: flex; align-items: stretch; margin-top: var(--s-5); border: 1.5px solid var(--accent); border-radius: var(--r-md); overflow: hidden; }
 .prog-pr-badge { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  background: var(--accent); color: var(--on-accent); }
+  background: var(--accent-fill); color: var(--on-accent); }
 .prog-pr-badge b { font-size: 24px; font-weight: 800; line-height: 1; }
 .prog-pr-badge .mc { font-size: 9.5px; color: var(--on-accent); letter-spacing: 0.06em; }
 .prog-pr-body { flex: 1; min-width: 0; padding: 12px 14px; }

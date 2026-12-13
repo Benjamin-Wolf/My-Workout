@@ -13,7 +13,7 @@
 .rest .cap i { display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; background: var(--dim); }
 .rest-clock { font-size: 38px; line-height: 0.95; font-weight: 800; letter-spacing: -0.03em; color: var(--accent); }
 .is-idle .rest-clock { color: var(--dim); }
-.wk-head:not(.is-idle):not(.is-done) .rest .cap i { background: var(--accent); animation: rest-blink 1s steps(2) infinite; }
+.wk-head:not(.is-idle):not(.is-done) .rest .cap i { background: var(--accent-fill); animation: rest-blink 1s steps(2) infinite; }
 .is-done .rest-clock, .is-done .rest .cap { color: var(--success); }
 .is-done .rest .cap i { background: var(--success); }
 @keyframes rest-blink { 50% { opacity: 0.25; } }
@@ -28,7 +28,7 @@
 .rest-ctl button:active:not(:disabled) { background: var(--surface-2); }
 .rest-ctl button:disabled { opacity: 0.3; cursor: default; }
 .rest-bar { height: 3px; background: var(--border); margin: 0 calc(var(--s-4) * -1); }
-.rest-bar b { display: block; height: 100%; background: var(--accent); transition: width 250ms linear; }
+.rest-bar b { display: block; height: 100%; background: var(--accent-fill); transition: width 250ms linear; }
 .is-done .rest-bar b { background: var(--success); }
 
 @media (max-width: 370px) {
