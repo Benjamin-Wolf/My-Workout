@@ -38,7 +38,7 @@ try {
   const channel = process.env.E2E_CHANNEL || 'msedge'
   browser = await chromium.launch({ channel })
   const ctx = await browser.newContext({
-    viewport: { width: 390, height: 844 },
+    viewport: process.env.E2E_VIEWPORT ? { width: Number(process.env.E2E_VIEWPORT.split('x')[0]), height: Number(process.env.E2E_VIEWPORT.split('x')[1]) } : { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
@@ -74,18 +74,18 @@ try {
     }
   }
   await logSession(135, 12, 2)
-  check('sets appear in Logged sets', (await page.getByText('135 lb × 12').count()) >= 2)
+  check('sets appear in Logged sets', (await page.locator('.log-row').filter({ hasText: /135\s*lb\s*×\s*12/ }).count()) >= 2)
   check('rest timer starts after adding a set', (await page.locator('.rest-clock').innerText()).match(/^\d:\d\d$/) !== null)
   await shot('02b-rest-timer')
   await page.getByRole('button', { name: 'Add 15 seconds' }).click()
   await page.getByRole('button', { name: 'Dismiss rest timer' }).click()
-  check('rest timer can be dismissed', (await page.getByText('Timer starts when you log a set').count()) === 1)
+  check('rest timer can be dismissed', (await page.getByText('Starts after a set').count()) === 1 && (await page.locator('.rest-clock').innerText()) === '0:00')
   await shot('02-logging')
 
   // draft survives reload
   await page.reload()
   await page.getByText('Logged sets').waitFor()
-  check('in-progress workout survives reload', (await page.getByText('135 lb × 12').count()) >= 2)
+  check('in-progress workout survives reload', (await page.locator('.log-row').filter({ hasText: /135\s*lb\s*×\s*12/ }).count()) >= 2)
 
   await page.getByRole('button', { name: 'Finish workout' }).click()
   await page.getByText('Start empty workout').waitFor()

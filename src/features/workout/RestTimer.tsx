@@ -1,44 +1,64 @@
 import { useEffect, useState } from 'react'
 import { REST_STEP_SECONDS, formatClock, remainingSeconds } from '../../lib/rest'
+import { DEFAULT_REST_SECONDS } from '../../lib/rest'
 import './restTimer.css'
 
 interface Props {
+  /** Small uppercase context line, e.g. "Push Day - 2 of 5". */
+  caption: string
+  /** Current exercise (or screen) name. */
+  title: string
   endsAt: number | null
   onAdjust: (deltaSeconds: number) => void
   onDismiss: () => void
 }
 
-export default function RestTimer({ endsAt, onAdjust, onDismiss }: Props) {
+/**
+ * Sticky live-tracker header: context + exercise name on the left, rest clock on the right,
+ * and a fixed-height control row underneath. Every element is always rendered (idle state is
+ * just dimmed/disabled) so starting or stopping the timer never shifts the page layout.
+ */
+export default function RestTimer({ caption, title, endsAt, onAdjust, onDismiss }: Props) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 250)
     return () => clearInterval(id)
   }, [])
-  const left = endsAt === null ? 0 : remainingSeconds(endsAt, now)
   const idle = endsAt === null
+  const left = idle ? 0 : remainingSeconds(endsAt, now)
   const done = !idle && left === 0
-  if (idle)
-    return (
-      <div className="rest rest-idle" role="timer" aria-live="off">
-        <span className="rest-label">Rest</span>
-        <span className="rest-clock">Timer starts when you log a set</span>
-      </div>
-    )
+  const pct = idle ? 0 : Math.min(100, Math.max(0, (1 - left / DEFAULT_REST_SECONDS) * 100))
+
   return (
-    <div className={`rest${done ? ' rest-done' : ''}${idle ? ' rest-idle' : ''}`} role="timer" aria-live="off">
-      <span className="rest-label">{done ? 'Rest over' : 'Rest'}</span>
-      <span className="rest-clock">{formatClock(left)}</span>
-      <span className="rest-actions">
-        <button onClick={() => onAdjust(-REST_STEP_SECONDS)} aria-label={`Subtract ${REST_STEP_SECONDS} seconds`}>
+    <header className={`wk-head${idle ? ' is-idle' : ''}${done ? ' is-done' : ''}`}>
+      <div className="wk-head-row">
+        <div className="wk-head-l">
+          <div className="cap">{caption}</div>
+          <h1>{title}</h1>
+        </div>
+        <div className="rest" role="timer" aria-live="off">
+          <span className="cap">
+            <i />
+            {done ? 'Rest over' : 'Rest'}
+          </span>
+          <div className="rest-clock num">{idle ? '0:00' : formatClock(left)}</div>
+        </div>
+      </div>
+      <div className="rest-ctl">
+        <span className="rest-hint">{idle ? 'Starts after a set' : done ? 'Go again' : 'Resting'}</span>
+        <button disabled={idle} onClick={() => onAdjust(-REST_STEP_SECONDS)} aria-label={`Subtract ${REST_STEP_SECONDS} seconds`}>
           −{REST_STEP_SECONDS}s
         </button>
-        <button onClick={() => onAdjust(REST_STEP_SECONDS)} aria-label={`Add ${REST_STEP_SECONDS} seconds`}>
+        <button disabled={idle} onClick={() => onAdjust(REST_STEP_SECONDS)} aria-label={`Add ${REST_STEP_SECONDS} seconds`}>
           +{REST_STEP_SECONDS}s
         </button>
-        <button onClick={onDismiss} aria-label="Dismiss rest timer">
+        <button disabled={idle} onClick={onDismiss} aria-label="Dismiss rest timer">
           Skip
         </button>
-      </span>
-    </div>
+      </div>
+      <div className="rest-bar" aria-hidden="true">
+        <b style={{ width: `${pct}%` }} />
+      </div>
+    </header>
   )
 }

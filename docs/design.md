@@ -1,19 +1,22 @@
 # Design system
 
-Dark only, system font stack (SF on iPhone), no icon/CSS libraries. All tokens are CSS variables at the top of `src/index.css`; icons are inline SVG in `src/components/Icons.tsx`.
+"Bold, data-first". Dark only, flat, system font stack (SF on iPhone), no icon/CSS libraries. All tokens are CSS variables at the top of `src/index.css`; icons are inline SVG in `src/components/Icons.tsx`. Direction chosen from mockups A (layout), B (suggestion tile) and C (colorway + live tracker); the throwaway mockups are in `public/mockups/`.
 
 ## Tokens
-- Surfaces: `--bg` (#08080b) < `--surface` < `--surface-2` < `--surface-3`; hairline borders `--border` / `--border-strong` (white at 8% / 16%). Elevation comes from lighter surface plus border, not shadows.
-- Text: `--text`, `--text-2` (secondary, ~9:1), `--muted` (tertiary, >=5.5:1 on `--surface`). All AA or better.
-- Brand: `--accent` #7c5cff for fills (white text on it passes AA); `--accent-text` for accent-coloured text/icons on dark. `--success` and `--danger` are reserved for state (set complete, positive change, destructive actions).
-- Type scale `--fs-*` (12/14/16/18/22/32, plus 30 for entry numerals); spacing `--s-1..6` (4px base); radii `--r-sm/md/lg/pill`; `--tap` = 48px minimum control height (nav 56px, primary buttons 54-64px).
-- Motion: 160ms ease-out transitions, 200ms sheet entrance; everything collapses under `prefers-reduced-motion`.
+- Surfaces: `--bg` #0B0A0A (warm charcoal-black) < `--surface` #141211 < `--surface-2` #1C1917 < `--surface-3` #2B2622. Hairlines `--border` #2A2623 / `--border-strong` #3A3531 (1px). Separation comes from hairlines, not shadows. No glows, blurs or gradient washes; `--hi`, `--shadow-*`, `--glow`, `--grad-*` remain only as no-op aliases. The single gradient is `--grad-add`, on the Add set bar.
+- Text: `--text` #F2EFEA, `--text-2` (secondary), `--muted` (labels, AA on `--surface`), `--dim` (decorative only: indices, inactive tabs, step hints).
+- Accent: `--accent` #FF5A1F hot orange (text on it is `--on-accent` #120804, never white), `--accent-strong` #D9430E pressed, `--accent-hover`, `--accent-text` #FF8A5C for orange text/icons on dark, `--accent-soft` tint.
+- Status: `--success` (#7BD88F) ONLY for positive change / done / complete; `--danger` ONLY for destructive or negative.
+- Type: `--font-mono` for uppercase micro-labels (`.cap`, 10.5px, 0.12em tracking) and units (`.unit`); numerals use heavy weight 800, tight tracking and `tabular-nums`. Scale `--fs-*` (12/14/16/18/22/28, `--fs-hero` 68px for stepper numerals).
+- Spacing `--s-1..6` (4px base). Radii: `--r-md`/`--r-lg` 10px panels, `--r-sm` 6px and 8px for small controls/buttons, `--r-pill` is just 4px (flat chips, no capsules). `--tap` 48px minimum control, `--nav-h` 64px.
+- Motion: 140ms ease-out, 220ms sheet entrance; everything collapses under `prefers-reduced-motion`.
 
 ## Principles
-- One-handed gym use first: weight and reps are big steppers (+/- 5 lb or 2.5 kg, matching `lib/suggest.ts`; reps +/- 1), Add set is the largest control on the screen, tapping the suggestion fills the fields.
-- Numbers are tabular (`font-variant-numeric`) so columns of weights and reps do not jitter.
-- Hierarchy: bold 32px screen title, uppercase 12px section labels, 18px card titles, secondary text in `--text-2`.
-- Pressed states scale to 0.98 and darken; disabled primary buttons go neutral grey rather than faded purple.
-- Icon-only buttons always carry an `aria-label`; focus uses a visible 2px `--accent-text` outline.
-- Charts (`LineChart.tsx`): single series, one accent hue, 2px line, 8px markers with a surface-coloured ring, recessive grid, touch/hover readout (date and value), min 4-day x span so one session still has sane ticks.
+- One-handed gym use first: weight and reps are huge steppers (+/- 5 lb or 2.5 kg matching `lib/suggest.ts`; reps +/- 1) with the number itself editable; Add set is the largest control and shows `weight x reps`; the suggestion tile's "Use suggestion" fills the steppers.
+- Live tracker header (`RestTimer.tsx`, `.wk-head`): sticky, shows `Template - n of N`, the current exercise and the live rest clock; a fixed-height row below holds -15s / +15s / Skip. Every element is always rendered (idle = dimmed and disabled, hint "Starts after a set") so the timer starting or stopping never moves the layout.
+- Set progress: segmented blocks, done = orange, current = hatched with an outline; exercise rows carry a block meter and `done/target` (green when complete).
+- Rows are full-bleed hairline-separated lists (exercises, logged sets, picker), not cards; the current row has a 3px orange left rule. Cards (`.card`) are flat 1px-bordered panels.
+- Tab bar: four tabs, flat square-cap icons + mono uppercase labels, a 3px orange indicator on the top edge of the active tab.
+- Pressed states darken (primary -> `--accent-strong`, rows -> `--surface`); no scale transforms. Disabled primary buttons go neutral grey. Icon-only buttons always carry an `aria-label`; focus uses a 2px `--accent-text` outline (inputs: accent border).
+- Charts (`LineChart.tsx`): one accent hue, recessive grid, touch/hover readout, min 4-day x span.
 - Empty states use the `.empty` block (icon, title, one line of guidance).
