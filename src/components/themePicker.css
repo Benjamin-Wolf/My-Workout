@@ -1,0 +1,11 @@
+.tp-card { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); padding: var(--s-4); }
+.tp-label { display: block; color: var(--muted); font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: var(--s-3); }
+.tp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); }
+.tp-swatch {
+  display: flex; align-items: center; gap: var(--s-2); min-height: 48px; padding: 0 var(--s-3);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--text-2);
+  font-size: var(--fs-sm); font-weight: 600;
+}
+.tp-swatch.on { border-color: var(--sw); color: var(--text); box-shadow: inset 0 0 0 1px var(--sw); }
+.tp-dot { width: 18px; height: 18px; border-radius: 50%; background: var(--sw); flex: none; }
+.tp { margin-bottom: var(--s-4); }

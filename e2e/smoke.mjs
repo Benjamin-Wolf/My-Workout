@@ -156,7 +156,16 @@ try {
   await page.locator('.lib-seg').count()
   await nav('Library')
   await page.locator('.lib-seg button', { hasText: 'lb' }).click()
+  const accentOf = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())
+  check('default accent is ember orange', (await accentOf()) === '#ff5a1f')
+  await page.getByRole('radio', { name: 'Electric' }).click()
+  check('accent picker recolors the app', (await accentOf()) === '#3ba7ff')
+  await page.reload()
+  await nav('Library')
+  await page.getByRole('radio', { name: 'Electric' }).waitFor()
+  check('accent choice persists after reload', (await accentOf()) === '#3ba7ff')
   await shot('07-library')
+  await page.getByRole('radio', { name: 'Ember' }).click()
 
   const [dl] = await Promise.all([
     page.waitForEvent('download'),

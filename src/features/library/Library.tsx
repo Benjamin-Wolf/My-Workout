@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { addExercise, deleteExercise, listExercises } from '../../db/store'
 import Backup from '../../backup/Backup'
+import ThemePicker from '../../components/ThemePicker'
 import type { Exercise } from '../../db/types'
 import { TrashIcon } from '../../components/Icons'
 import { useUnit } from '../../useUnit'
@@ -50,6 +51,8 @@ export default function Library() {
           ))}
         </div>
       </div>
+
+      <ThemePicker />
 
       <div className="lib-card lib-add">
         <span className="mc">Add exercise</span>
