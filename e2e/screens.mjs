@@ -43,7 +43,7 @@ try {
     await new Promise((r) => setTimeout(r, 200))
   }
   browser = await chromium.launch({ channel: process.env.E2E_CHANNEL || 'msedge' })
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+  const ctx = await browser.newContext({ viewport: { width: Number(process.env.VW) || 390, height: Number(process.env.VH) || 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
@@ -53,9 +53,9 @@ try {
   const shot = (n, full = false) => page.screenshot({ path: join(shots, n + '.png'), fullPage: full })
   const shotMain = async (n) => { // main scrolls internally: grow viewport to show it all
     const h = await page.evaluate(() => document.querySelector('main').scrollHeight + 70)
-    await page.setViewportSize({ width: 390, height: Math.min(h, 2600) })
+    await page.setViewportSize({ width: Number(process.env.VW) || 390, height: Math.min(h, 2600) })
     await shot(n)
-    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setViewportSize({ width: Number(process.env.VW) || 390, height: Number(process.env.VH) || 844 })
   }
 
   await page.goto(`http://127.0.0.1:${PORT}/`)
