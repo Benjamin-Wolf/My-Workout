@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDownIcon, ArrowUpIcon, ChartIcon, ChevronIcon } from '../../components/Icons'
+import { ArrowDownIcon, ArrowUpIcon, ChartIcon } from '../../components/Icons'
 import ExercisePicker from '../../components/ExercisePicker'
 import LineChart from '../../components/LineChart'
 import { listExercises, listSessions } from '../../db/store'
 import type { Exercise, Session } from '../../db/types'
-import { loggedExerciseIds, progressFor } from '../../lib/progress'
+import { bestPoint, loggedExerciseIds, newRecord, progressFor } from '../../lib/progress'
 import { inRange, percentChange, type RangeKey } from '../../lib/stats'
 import { toDisplay } from '../../units'
 import { useUnit } from '../../useUnit'
+import '../../components/micro.css'
 import './progress.css'
 
 const SELECTED_KEY = 'progress-exercise'
@@ -59,24 +60,25 @@ export default function Progress() {
   }
 
   const latest = allPoints[allPoints.length - 1]
-  const first = points[0]
-  const best = Math.max(...allPoints.map((p) => toDisplay(p.topWeightKg, unit)))
+  const bestPt = bestPoint(allPoints) ?? latest
+  const pr = newRecord(allPoints)
   const delta = points.length >= 2 ? weights[weights.length - 1] - weights[0] : null
   const pct = delta === null ? null : percentChange(weights[0], weights[weights.length - 1])
   const dir = delta === null || delta === 0 ? 'flat' : delta > 0 ? 'up' : 'down'
   const round1 = (n: number) => Math.round(n * 10) / 10
+  const shortDate = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 
   return (
-    <>
+    <div className="prog">
       <h1>Progress</h1>
-      <button className="prog-ex pick" onClick={() => setPicking(true)} aria-label={`Exercise: ${exercise.name}. Change`}>
+      <button className="prog-ex" onClick={() => setPicking(true)} aria-label={`Exercise: ${exercise.name}. Change`}>
         <span className="grow">
-          <span className="prog-ex-label">Exercise</span>
+          <span className="mc">Exercise</span>
           <span className="prog-ex-name">{exercise.name}</span>
         </span>
-        <span className="prog-ex-go">
-          <ChevronIcon />
-        </span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M7 9l5-5 5 5M7 15l5 5 5-5" />
+        </svg>
       </button>
 
       <div className="prog-seg" role="group" aria-label="Time range">
@@ -95,26 +97,30 @@ export default function Progress() {
         ))}
       </div>
 
-      <div className="prog-stats">
-        <div className="prog-tile">
-          <span className="prog-tile-label">Best</span>
-          <strong>
-            {best}
-            <small>{unit}</small>
-          </strong>
-          <span className="prog-tile-sub">all time</span>
+      <div className="prog-hero">
+        <div>
+          <span className="mc">Best</span>
+          <b className="mn prog-big">
+            {toDisplay(bestPt.topWeightKg, unit)}
+            <span className="mu">{unit}</span>
+          </b>
+          <span className="prog-sub">
+            × {bestPt.topSetReps} · {shortDate(bestPt.t)}
+          </span>
         </div>
-        <div className="prog-tile">
-          <span className="prog-tile-label">Latest</span>
-          <strong>
+        <div>
+          <span className="mc">Latest</span>
+          <b className="mn prog-mid">
             {toDisplay(latest.topWeightKg, unit)}
-            <small>{unit}</small>
-          </strong>
-          <span className="prog-tile-sub">× {latest.topSetReps} reps</span>
+            <span className="mu">{unit}</span>
+          </b>
+          <span className="prog-sub">
+            × {latest.topSetReps} · {shortDate(latest.t)}
+          </span>
         </div>
-        <div className={`prog-tile trend-${dir}`}>
-          <span className="prog-tile-label">Change</span>
-          <strong>
+        <div className={`trend-${dir}`}>
+          <span className="mc">Change</span>
+          <b className="mn prog-mid">
             {delta === null ? (
               '–'
             ) : (
@@ -122,34 +128,58 @@ export default function Progress() {
                 {dir === 'up' && <ArrowUpIcon />}
                 {dir === 'down' && <ArrowDownIcon />}
                 {dir === 'flat' ? '0' : round1(Math.abs(delta))}
-                <small>{unit}</small>
               </>
             )}
-          </strong>
-          <span className="prog-tile-sub">
-            {pct === null ? (delta === null ? 'need 2 sessions' : '') : `${pct > 0 ? '+' : ''}${round1(pct)}% · ${range === 'All' ? 'overall' : range}`}
+          </b>
+          <span className="prog-sub">
+            {pct === null
+              ? delta === null
+                ? 'need 2 sessions'
+                : ''
+              : `${pct > 0 ? '+' : ''}${round1(pct)}% · ${range === 'All' ? 'all' : range}`}
           </span>
         </div>
       </div>
 
       <div className="prog-chart">
         <div className="prog-chart-head">
-          <h2>Top set weight ({unit})</h2>
-          <span>{points.length} {points.length === 1 ? 'session' : 'sessions'}</span>
+          <span className="mc">Top set weight · {unit}</span>
+          <span className="prog-chart-v mn">
+            {points.length} {points.length === 1 ? 'session' : 'sessions'}
+          </span>
         </div>
         <LineChart times={times} values={weights} label={`Weight (${unit})`} suffix={unit} />
       </div>
       <div className="prog-chart">
         <div className="prog-chart-head">
-          <h2>Best reps in a set</h2>
+          <span className="mc">Best reps in a set</span>
+          <span className="prog-chart-v mn">{reps[reps.length - 1]} reps</span>
         </div>
-        <LineChart times={times} values={reps} label="Reps" suffix="reps" height={180} />
+        <LineChart variant="bars" times={times} values={reps} label="Reps" suffix="reps" height={150} />
       </div>
       {points.length < 2 && (
         <p className="prog-note">
-          One session so far ({new Date(first.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}). Log
-          this exercise again to see a trend.
+          One session so far ({shortDate(points[0].t)}). Log this exercise again to see a trend.
         </p>
+      )}
+
+      {pr && (
+        <div className="prog-pr">
+          <div className="prog-pr-badge">
+            <b>PR</b>
+            <span className="mc">{shortDate(pr.t)}</span>
+          </div>
+          <div className="prog-pr-body">
+            <span className="mc">New personal record</span>
+            <b className="mn">
+              {toDisplay(pr.weightKg, unit)}
+              <span className="mu">{unit}</span> × {pr.reps}
+            </b>
+            <p>
+              {round1(toDisplay(pr.weightKg, unit) - toDisplay(pr.previousKg, unit))} {unit} over your previous best
+            </p>
+          </div>
+        </div>
       )}
 
       {picking && (
@@ -164,6 +194,6 @@ export default function Progress() {
           }}
         />
       )}
-    </>
+    </div>
   )
 }

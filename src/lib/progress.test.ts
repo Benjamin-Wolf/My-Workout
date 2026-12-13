@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Session } from '../db/types'
-import { loggedExerciseIds, progressFor } from './progress'
+import { loggedExerciseIds, progressFor, bestPoint, newRecord } from './progress'
 
 const s = (t: number, sets: [string, number, number][]): Session => ({
   id: `s${t}`,
@@ -25,5 +25,21 @@ describe('progressFor', () => {
   })
   it('lists logged exercise ids', () => {
     expect([...loggedExerciseIds(sessions)].sort()).toEqual(['a', 'b'])
+  })
+})
+
+describe('newRecord / bestPoint', () => {
+  const p = (t: number, topWeightKg: number, topSetReps = 5) => ({ t, topWeightKg, bestReps: topSetReps, topSetReps })
+  it('flags a latest point strictly above all earlier ones', () => {
+    expect(newRecord([p(1, 100), p(2, 90), p(3, 105, 4)])).toEqual({ t: 3, weightKg: 105, reps: 4, previousKg: 100 })
+  })
+  it('is null for ties, drops, and a single session', () => {
+    expect(newRecord([p(1, 100), p(2, 100)])).toBeNull()
+    expect(newRecord([p(1, 100), p(2, 95)])).toBeNull()
+    expect(newRecord([p(1, 100)])).toBeNull()
+  })
+  it('picks the most recent of equal best points', () => {
+    expect(bestPoint([p(1, 100), p(2, 100), p(3, 90)])?.t).toBe(2)
+    expect(bestPoint([])).toBeNull()
   })
 })

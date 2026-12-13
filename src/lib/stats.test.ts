@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCompact, formatMinutes, groupByMonth, inRange, percentChange, sessionMinutes, sessionVolumeKg, topSetOf } from './stats'
+import { sessionsPerWeek, shareOfMax, formatCompact, formatMinutes, groupByMonth, inRange, percentChange, sessionMinutes, sessionVolumeKg, topSetOf } from './stats'
 
 const mk = (startedAt: number, sets: [number, number][], endedAt?: number) => ({
   id: String(startedAt),
@@ -44,5 +44,19 @@ describe('stats', () => {
   it('percent change', () => {
     expect(percentChange(100, 110)).toBeCloseTo(10)
     expect(percentChange(0, 5)).toBeNull()
+  })
+})
+
+describe('shareOfMax / sessionsPerWeek', () => {
+  it('scales to the largest value', () => {
+    expect(shareOfMax([50, 100, 25])).toEqual([0.5, 1, 0.25])
+    expect(shareOfMax([0, 0])).toEqual([0, 0])
+    expect(shareOfMax([])).toEqual([])
+  })
+  it('averages sessions per week, flooring the span at one week', () => {
+    const d = 86400000
+    expect(sessionsPerWeek([])).toBe(0)
+    expect(sessionsPerWeek([0, 1 * d, 2 * d])).toBe(3)
+    expect(sessionsPerWeek([0, 14 * d])).toBe(1)
   })
 })

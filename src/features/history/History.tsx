@@ -3,9 +3,19 @@ import { ChevronIcon, ClockIcon, PencilIcon, TrashIcon } from '../../components/
 import { deleteSession, listExercises, listSessions, saveSession } from '../../db/store'
 import type { Exercise, Session } from '../../db/types'
 import { removeSetAt, updateSet } from '../../lib/sessions'
-import { formatCompact, formatMinutes, groupByMonth, sessionMinutes, sessionVolumeKg, topSetOf } from '../../lib/stats'
+import {
+  formatCompact,
+  formatMinutes,
+  groupByMonth,
+  sessionMinutes,
+  sessionsPerWeek,
+  sessionVolumeKg,
+  shareOfMax,
+  topSetOf,
+} from '../../lib/stats'
 import { toDisplay, toKg } from '../../units'
 import { useUnit } from '../../useUnit'
+import '../../components/micro.css'
 import './history.css'
 
 export default function History() {
@@ -46,166 +56,188 @@ export default function History() {
   }
 
   const months = groupByMonth(sessions)
+  const monthVols = months.map((m) => m.sessions.reduce((a, s) => a + sessionVolumeKg(s), 0))
+  const shares = shareOfMax(monthVols)
+  const totalVol = monthVols.reduce((a, v) => a + v, 0)
+  const full = (kg: number) => Math.round(toDisplay(kg, unit)).toLocaleString('en-US')
 
   return (
-    <>
+    <div className="hist">
       <h1>History</h1>
       {!sessions.length && (
         <div className="hist-empty">
-          <div className="ring">
+          <div className="hist-empty-ico">
             <ClockIcon />
           </div>
+          <span className="mc">Log is empty</span>
           <strong>No workouts yet</strong>
-          <p>Finish your first session in the Workout tab and it will land here.</p>
+          <p>Finish your first session in the Workout tab and it will land here, with its total weight lifted.</p>
         </div>
       )}
-      {months.map((m) => {
-        const monthVol = m.sessions.reduce((a, s) => a + sessionVolumeKg(s), 0)
-        return (
-          <section key={m.key}>
-            <div className="hist-month">
-              <h2>{new Date(m.t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
-              <span>
-                {m.sessions.length} {m.sessions.length === 1 ? 'workout' : 'workouts'} · {formatCompact(toDisplay(monthVol, unit))} {unit}
+      {!!sessions.length && (
+        <div className="hist-hero">
+          <div>
+            <span className="mc">Sessions</span>
+            <b className="mn">{sessions.length}</b>
+          </div>
+          <div>
+            <span className="mc">Lifted</span>
+            <b className="mn">
+              {formatCompact(toDisplay(totalVol, unit))}
+              <span className="mu">{unit}</span>
+            </b>
+          </div>
+          <div>
+            <span className="mc">Per week</span>
+            <b className="mn">{Math.round(sessionsPerWeek(sessions.map((s) => s.startedAt)) * 10) / 10}</b>
+          </div>
+        </div>
+      )}
+      {months.map((m, mi) => (
+        <section key={m.key}>
+          <div className="hist-month">
+            <div>
+              <span className="mc">
+                {m.sessions.length} {m.sessions.length === 1 ? 'workout' : 'workouts'} · total lifted
               </span>
+              <h2>{new Date(m.t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</h2>
             </div>
-            {m.sessions.map((s) => {
-              const exIds = [...new Set(s.sets.map((x) => x.exerciseId))]
-              const isOpen = open === s.id
-              const d = new Date(s.startedAt)
-              const mins = sessionMinutes(s)
-              const top = topSetOf(s)
-              return (
-                <div key={s.id} className={`sess${isOpen ? ' open' : ''}`}>
-                  <button className="plain sess-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)}>
-                    <span className="sess-top">
-                      <span className="sess-date" aria-hidden="true">
-                        <b>{d.getDate()}</b>
-                        <i>{d.toLocaleDateString(undefined, { month: 'short' })}</i>
+            <b className="mn">
+              {full(monthVols[mi])}
+              <span className="mu">{unit}</span>
+            </b>
+          </div>
+          <div className="hist-bar" aria-hidden="true">
+            <b style={{ width: `${Math.max(shares[mi] * 100, 2)}%` }} />
+          </div>
+          {m.sessions.map((s) => {
+            const exIds = [...new Set(s.sets.map((x) => x.exerciseId))]
+            const isOpen = open === s.id
+            const d = new Date(s.startedAt)
+            const mins = sessionMinutes(s)
+            const top = topSetOf(s)
+            return (
+              <div key={s.id} className={`sess${isOpen ? ' open' : ''}`}>
+                <button className="plain sess-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)}>
+                  <span className="sess-date" aria-hidden="true">
+                    <b className="mn">{String(d.getDate()).padStart(2, '0')}</b>
+                    <span className="mc">{d.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+                  </span>
+                  <span className="sess-mid">
+                    <span className="sess-title">{d.toLocaleDateString(undefined, { weekday: 'long' })}</span>
+                    {top && (
+                      <span className="sess-top">
+                        Top{' '}
+                        <b>
+                          {nameOf(top.exerciseId)} {toDisplay(top.weightKg, unit)} × {top.reps}
+                        </b>
                       </span>
-                      <span className="grow">
-                        <span className="sess-title" style={{ display: 'block' }}>
-                          {d.toLocaleDateString(undefined, { weekday: 'long' })}
-                        </span>
-                        <span className="sess-sub" style={{ display: 'block' }}>
-                          {s.sets.length} {s.sets.length === 1 ? 'set' : 'sets'} · {exIds.length}{' '}
-                          {exIds.length === 1 ? 'exercise' : 'exercises'}
-                        </span>
-                      </span>
-                      <ChevronIcon open={isOpen} />
+                    )}
+                    <span className="sess-sub">
+                      {s.sets.length} {s.sets.length === 1 ? 'set' : 'sets'} · {exIds.length}{' '}
+                      {exIds.length === 1 ? 'exercise' : 'exercises'}
+                      {mins ? ` · ${formatMinutes(mins)}` : ''}
                     </span>
-                    <span className="sess-stats">
-                      <span>
-                        <span>Volume</span>
-                        <strong>
-                          {formatCompact(toDisplay(sessionVolumeKg(s), unit))}
-                          <small>{unit}</small>
-                        </strong>
-                      </span>
-                      <span>
-                        <span>Time</span>
-                        <strong>{mins ? formatMinutes(mins) : '–'}</strong>
-                      </span>
-                      <span>
-                        <span>Top set</span>
-                        <strong>
-                          {top ? toDisplay(top.weightKg, unit) : '–'}
-                          {top && <small>× {top.reps}</small>}
-                        </strong>
-                      </span>
-                    </span>
-                    <span className="chips" style={{ display: 'flex' }}>
+                    <span className="sess-chips">
                       {exIds.map((id) => (
-                        <span key={id} className="chip">
-                          {nameOf(id)}
-                        </span>
+                        <i key={id}>{nameOf(id)}</i>
                       ))}
                     </span>
-                  </button>
-                  <div className="sess-body">
-                    <div>
-                      {(
-                        <div className="sess-detail">
-                          {exIds.map((exId) => {
-                            let n = 0
-                            return (
-                              <div key={exId} className="ex-block">
-                                <h3>{nameOf(exId)}</h3>
-                                <div className="set-rows">
-                                  {s.sets.map((x, i) => {
-                                    if (x.exerciseId !== exId) return null
-                                    n++
-                                    if (editing?.sid === s.id && editing.i === i)
-                                      return (
-                                        <div key={i} className="edit-card">
-                                          <div className="inputs">
-                                            <label>
-                                              Weight ({unit})
-                                              <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
-                                            </label>
-                                            <label>
-                                              Reps
-                                              <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value)} />
-                                            </label>
-                                          </div>
-                                          <div className="edit-actions">
-                                            <button className="secondary" onClick={() => setEditing(null)}>
-                                              Cancel
-                                            </button>
-                                            <button className="primary" onClick={() => saveEdit(s, i)}>
-                                              Save set
-                                            </button>
-                                          </div>
-                                        </div>
-                                      )
-                                    return (
-                                      <div key={i} className="hset">
-                                        <span className="hset-n">{n}</span>
-                                        <span className="hset-line">
-                                          {toDisplay(x.weightKg, unit)} {unit} <em>×</em> {x.reps}
-                                        </span>
-                                        {top === x && <span className="hset-top-badge">Top</span>}
-                                        <button className="icon" aria-label={`Edit set ${n}`} onClick={() => startEdit(s, i)}>
-                                          <PencilIcon />
+                  </span>
+                  <span className="sess-vol">
+                    <b className="mn">{full(sessionVolumeKg(s))}</b>
+                    <span className="mc">{unit}</span>
+                    <ChevronIcon open={isOpen} />
+                  </span>
+                </button>
+                <div className="sess-body">
+                  <div>
+                    <div className="sess-detail">
+                      {exIds.map((exId) => {
+                        let n = 0
+                        const count = s.sets.filter((x) => x.exerciseId === exId).length
+                        return (
+                          <div key={exId} className="ex-block">
+                            <h3>
+                              {nameOf(exId)}
+                              <span className="mc">
+                                {count} {count === 1 ? 'set' : 'sets'}
+                              </span>
+                            </h3>
+                            <div className="set-rows">
+                              {s.sets.map((x, i) => {
+                                if (x.exerciseId !== exId) return null
+                                n++
+                                if (editing?.sid === s.id && editing.i === i)
+                                  return (
+                                    <div key={i} className="edit-card">
+                                      <div className="inputs">
+                                        <label>
+                                          <span className="mc">Weight ({unit})</span>
+                                          <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+                                        </label>
+                                        <label>
+                                          <span className="mc">Reps</span>
+                                          <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value)} />
+                                        </label>
+                                      </div>
+                                      <div className="edit-actions">
+                                        <button className="hs-btn" onClick={() => setEditing(null)}>
+                                          Cancel
                                         </button>
-                                        <button
-                                          className="icon danger"
-                                          aria-label={`Delete set ${n}`}
-                                          onClick={() => {
-                                            if (confirm(s.sets.length === 1 ? 'Delete last set and the session?' : 'Delete this set?'))
-                                              persist(removeSetAt(s, i))
-                                          }}
-                                        >
-                                          <TrashIcon />
+                                        <button className="hs-btn solid" onClick={() => saveEdit(s, i)}>
+                                          Save set
                                         </button>
                                       </div>
-                                    )
-                                  })}
-                                </div>
-                              </div>
-                            )
-                          })}
-                          <button
-                            className="secondary sess-del"
-                            onClick={async () => {
-                              if (confirm('Delete this session?')) {
-                                await deleteSession(s.id)
-                                refresh()
-                              }
-                            }}
-                          >
-                            Delete session
-                          </button>
-                        </div>
-                      )}
+                                    </div>
+                                  )
+                                return (
+                                  <div key={i} className={`hset${top === x ? ' pk' : ''}`}>
+                                    <span className="hset-n">{n}</span>
+                                    <span className="hset-line mn">
+                                      {toDisplay(x.weightKg, unit)} {unit} <em>×</em> {x.reps}
+                                    </span>
+                                    {top === x && <span className="hset-top-badge">Top</span>}
+                                    <span className="hset-vol mn">{full(x.weightKg * x.reps)}</span>
+                                    <button className="icon" aria-label={`Edit set ${n}`} onClick={() => startEdit(s, i)}>
+                                      <PencilIcon />
+                                    </button>
+                                    <button
+                                      className="icon danger"
+                                      aria-label={`Delete set ${n}`}
+                                      onClick={() => {
+                                        if (confirm(s.sets.length === 1 ? 'Delete last set and the session?' : 'Delete this set?'))
+                                          persist(removeSetAt(s, i))
+                                      }}
+                                    >
+                                      <TrashIcon />
+                                    </button>
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )
+                      })}
+                      <button
+                        className="hs-btn danger sess-del"
+                        onClick={async () => {
+                          if (confirm('Delete this session?')) {
+                            await deleteSession(s.id)
+                            refresh()
+                          }
+                        }}
+                      >
+                        Delete session
+                      </button>
                     </div>
                   </div>
                 </div>
-              )
-            })}
-          </section>
-        )
-      })}
-    </>
+              </div>
+            )
+          })}
+        </section>
+      ))}
+    </div>
   )
 }

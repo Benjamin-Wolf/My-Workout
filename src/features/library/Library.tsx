@@ -4,6 +4,7 @@ import Backup from '../../backup/Backup'
 import type { Exercise } from '../../db/types'
 import { TrashIcon } from '../../components/Icons'
 import { useUnit } from '../../useUnit'
+import '../../components/micro.css'
 import './library.css'
 
 const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Other']
@@ -38,8 +39,8 @@ export default function Library() {
 
       <div className="lib-card lib-unit">
         <div className="grow">
-          <span className="lib-card-title">Units</span>
-          <span className="lib-card-sub">Weights display in {unit === 'lb' ? 'pounds' : 'kilograms'}</span>
+          <span className="mc">Units</span>
+          <span className="lib-card-title">Weights in {unit === 'lb' ? 'pounds' : 'kilograms'}</span>
         </div>
         <div className="lib-seg" role="group" aria-label="Weight unit">
           {(['lb', 'kg'] as const).map((u) => (
@@ -51,7 +52,7 @@ export default function Library() {
       </div>
 
       <div className="lib-card lib-add">
-        <span className="lib-card-title">Add exercise</span>
+        <span className="mc">Add exercise</span>
         <input
           aria-label="Exercise name"
           placeholder="Name"
@@ -66,12 +67,12 @@ export default function Library() {
             </button>
           ))}
         </div>
-        <button className="primary" disabled={!name.trim()} onClick={add}>
+        <button className="lib-add-btn" disabled={!name.trim()} onClick={add}>
           Add
         </button>
       </div>
 
-      <h2 className="lib-h">Exercises</h2>
+      <h2 className="lib-h mc">Exercises</h2>
       <input
         type="search"
         className="search"

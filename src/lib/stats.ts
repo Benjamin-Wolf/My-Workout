@@ -63,3 +63,16 @@ export function inRange<T extends { t: number }>(items: T[], range: RangeKey, no
 export function percentChange(first: number, last: number): number | null {
   return first > 0 ? ((last - first) / first) * 100 : null
 }
+
+/** Each value as a fraction (0..1) of the largest one; all zeros stay 0. Display-only (month share bars). */
+export function shareOfMax(values: number[]): number[] {
+  const max = Math.max(0, ...values)
+  return values.map((v) => (max > 0 ? v / max : 0))
+}
+
+/** Average sessions per week over the span between the oldest and newest session (span floored at one week). */
+export function sessionsPerWeek(times: number[]): number {
+  if (!times.length) return 0
+  const span = Math.max(...times) - Math.min(...times)
+  return times.length / Math.max(1, span / (7 * 86400000))
+}

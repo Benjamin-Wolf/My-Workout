@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useUnit } from '../useUnit'
+import '../components/micro.css'
 import './backup.css'
 import { exportBackupText, importBackupText } from './io'
 import { LAST_BACKUP_KEY, readLastBackup } from './nudge'
@@ -54,10 +55,16 @@ export default function Backup() {
 
   return (
     <section className="bk">
-      <h2>Backup</h2>
+      <h2 className="bk-h mc">Backup</h2>
       <div className="bk-card">
-        <p className="bk-note">{lastBackup ? `Last backup: ${new Date(lastBackup).toLocaleDateString()}. ` : "Never backed up. "}</p>
-        <p className="bk-note">Your data lives only on this phone. Export a copy now and then so a lost phone is not a lost history.</p>
+        <div className="bk-status">
+          <span className={`bk-dot${lastBackup ? ' ok' : ''}`} aria-hidden="true" />
+          <div>
+            <span className="mc">Data lives on this phone</span>
+            <p className="bk-note">{lastBackup ? `Last backup: ${new Date(lastBackup).toLocaleDateString()}` : 'Never backed up'}</p>
+          </div>
+        </div>
+        <p className="bk-help">Export a copy now and then so a lost phone is not a lost history.</p>
         <button className="bk-row" onClick={doExport}>
           <span className="bk-ico bk-up">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

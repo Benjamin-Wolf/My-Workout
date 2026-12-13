@@ -31,3 +31,28 @@ export function progressFor(sessions: Session[], exerciseId: string): ProgressPo
 export function loggedExerciseIds(sessions: Session[]): Set<string> {
   return new Set(sessions.flatMap((s) => s.sets.map((x) => x.exerciseId)))
 }
+
+export interface PersonalRecord {
+  t: number
+  weightKg: number
+  reps: number
+  /** The previous best weight (kg) that this record beat. */
+  previousKg: number
+}
+
+/** The latest point when it set a new all-time top weight (strictly above every earlier one), else null. */
+export function newRecord(points: ProgressPoint[]): PersonalRecord | null {
+  if (points.length < 2) return null
+  const last = points[points.length - 1]
+  const previousKg = Math.max(...points.slice(0, -1).map((p) => p.topWeightKg))
+  return last.topWeightKg > previousKg
+    ? { t: last.t, weightKg: last.topWeightKg, reps: last.topSetReps, previousKg }
+    : null
+}
+
+/** The point with the highest top weight (the most recent one on ties), or null when empty. */
+export function bestPoint(points: ProgressPoint[]): ProgressPoint | null {
+  let best: ProgressPoint | null = null
+  for (const p of points) if (!best || p.topWeightKg >= best.topWeightKg) best = p
+  return best
+}

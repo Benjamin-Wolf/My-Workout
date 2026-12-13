@@ -1,0 +1,9 @@
+/* Shared micro-typography for History / Progress / Library / Backup. Consumes tokens from index.css. */
+
+/* small uppercase mono label */
+.mc { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); line-height: 1.2; }
+/* heavy tabular numeral */
+.mn { font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+/* tiny mono unit that trails a numeral */
+.mu { font-family: var(--font-mono); font-size: 0.34em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); margin-left: 0.4em; }
+.mu.abs { font-size: 11px; }
