@@ -2,36 +2,44 @@
    Design tokens. Dark only. See docs/design.md for the principles.
    ========================================================================== */
 :root {
-  /* Surfaces: layered near-blacks, each step slightly lighter + cooler */
-  --bg: #08080b;
-  --surface: #121217;
-  --surface-2: #1a1a21;
-  --surface-3: #23232c;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  /* Warm charcoal surfaces; flat, separated by hairlines rather than shadows */
+  --bg: #0b0a0a;
+  --surface: #141211;
+  --surface-2: #1c1917;
+  --surface-3: #2b2622;
+  --border: #2a2623; /* hairline */
+  --border-strong: #3a3531;
+  --line: var(--border);
 
   /* Text */
-  --text: #f5f5f8;
-  --text-2: #b9b9c6; /* secondary: 9.5:1 on --surface */
-  --muted: #8f8f9e; /* tertiary: 5.6:1 on --surface */
+  --text: #f2efea;
+  --text-2: #a8a199; /* secondary: 7:1 on --surface */
+  --muted: #8a837b; /* tertiary labels: 4.8:1 on --surface */
+  --dim: #6b655f; /* decorative only (indices, inactive tabs): 3.2:1 */
 
-  /* Brand + status */
-  --accent: #7c5cff;
-  --accent-strong: #6a49f0;
-  --accent-text: #b0a3ff; /* accent used as text on dark: 7:1 */
-  --accent-soft: rgba(124, 92, 255, 0.16);
-  --success: #3ddc97;
-  --success-soft: rgba(61, 220, 151, 0.14);
-  --danger: #ff7a7a;
+  /* Accent: hot orange. Black text on --accent passes AA (7:1). */
+  --accent: #ff5a1f;
+  --accent-strong: #d9430e; /* pressed / hover */
+  --accent-hover: #ff7a45;
+  --accent-text: #ff8a5c; /* accent used as text on dark: 7.5:1 */
+  --accent-soft: rgba(255, 90, 31, 0.14);
+  --on-accent: #120804;
+  --success: #7bd88f; /* ONLY positive change / done */
+  --success-soft: rgba(123, 216, 143, 0.14);
+  --danger: #ff6b6b; /* ONLY destructive / negative */
+  --danger-soft: rgba(255, 107, 107, 0.12);
 
-  /* Type scale */
+  /* Type */
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   --fs-xs: 12px;
   --fs-sm: 14px;
   --fs-md: 16px;
   --fs-lg: 18px;
   --fs-xl: 22px;
-  --fs-title: 32px;
+  --fs-title: 28px;
   --fs-num: 30px;
+  --fs-hero: 68px; /* big stepper numerals */
+  --fs-micro: 10.5px; /* uppercase mono micro-label */
 
   /* Spacing scale (4px base) */
   --s-1: 4px;
@@ -41,29 +49,31 @@
   --s-5: 24px;
   --s-6: 32px;
 
-  /* Radii */
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-pill: 999px;
+  /* Radii: small and square-ish */
+  --r-xs: 3px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 10px;
+  --r-pill: 4px;
 
   --tap: 48px; /* minimum comfortable touch height */
-  --nav-h: 56px;
+  --nav-h: 64px;
 
-  /* Depth: inner highlight + soft shadows + accent glow */
-  --hi: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.28);
-  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.5);
-  --glow: 0 6px 22px rgba(124, 92, 255, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-  --grad-card: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%), var(--surface);
-  --grad-accent: linear-gradient(180deg, #9078ff 0%, #7c5cff 55%, #6a49f0 100%);
-  --grad-page: radial-gradient(120% 50% at 50% -8%, rgba(124, 92, 255, 0.16), transparent 62%);
+  /* Flat: no elevation. Names kept (as no-ops) so older rules keep working. */
+  --hi: none;
+  --shadow-1: none;
+  --shadow-2: none;
+  --glow: none;
+  --grad-card: var(--surface);
+  --grad-accent: var(--accent);
+  --grad-add: linear-gradient(180deg, #ff6a33, #f04e14); /* only on the primary Add set bar */
+  --grad-page: none;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur: 160ms;
+  --dur: 140ms;
 
   color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', system-ui, 'Segoe UI', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
   font-size: var(--fs-md);
   line-height: 1.35;
   -webkit-font-smoothing: antialiased;
@@ -73,7 +83,7 @@
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 body {
-  background: var(--grad-page) no-repeat fixed, var(--bg);
+  background: var(--bg);
   color: var(--text);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
