@@ -6,6 +6,7 @@ const groups: Record<string, string[]> = {
   Shoulders: ['Overhead Press', 'Dumbbell Shoulder Press', 'Lateral Raise', 'Rear Delt Fly', 'Face Pull', 'Shrug'],
   Arms: ['Barbell Curl', 'Dumbbell Curl', 'Hammer Curl', 'Triceps Pushdown', 'Skull Crusher', 'Overhead Triceps Extension', 'Dip'],
   Legs: ['Back Squat', 'Front Squat', 'Leg Press', 'Romanian Deadlift', 'Lunge', 'Bulgarian Split Squat', 'Leg Extension', 'Leg Curl', 'Calf Raise', 'Hip Thrust'],
+  Kettlebell: ['Kettlebell Swing', 'Goblet Squat', 'Kettlebell Clean', 'Kettlebell Snatch', 'Kettlebell Press', 'Turkish Get-Up', 'Kettlebell Row', 'Kettlebell Deadlift', 'Kettlebell Windmill', 'Kettlebell Halo', 'Farmer Carry'],
   Core: ['Plank', 'Hanging Leg Raise', 'Cable Crunch', 'Ab Wheel Rollout'],
 }
 

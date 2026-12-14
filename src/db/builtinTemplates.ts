@@ -60,4 +60,26 @@ export const BUILTIN_TEMPLATES: WorkoutTemplate[] = [
     ['Romanian Deadlift', 2, 10],
     ['Plank', 2, 1],
   ]),
+  make('Kettlebell Full Body', [
+    ['Kettlebell Swing', 5, 15],
+    ['Goblet Squat', 4, 10],
+    ['Kettlebell Press', 3, 8],
+    ['Kettlebell Row', 3, 10],
+    ['Turkish Get-Up', 2, 3],
+  ]),
+  make('Kettlebell Power', [
+    ['Kettlebell Swing', 6, 20],
+    ['Kettlebell Clean', 4, 6],
+    ['Kettlebell Snatch', 4, 6],
+    ['Kettlebell Press', 3, 6],
+    ['Farmer Carry', 3, 1],
+  ]),
+  make('Kettlebell Strength', [
+    ['Goblet Squat', 4, 8],
+    ['Kettlebell Deadlift', 4, 8],
+    ['Kettlebell Press', 4, 6],
+    ['Kettlebell Row', 3, 8],
+    ['Kettlebell Windmill', 2, 5],
+    ['Kettlebell Halo', 2, 10],
+  ]),
 ]

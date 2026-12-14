@@ -8,7 +8,7 @@ import { useUnit } from '../../useUnit'
 import '../../components/micro.css'
 import './library.css'
 
-const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Other']
+const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core', 'Kettlebell', 'Other']
 
 export default function Library() {
   const { unit, setUnit } = useUnit()
