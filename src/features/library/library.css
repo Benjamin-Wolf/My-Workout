@@ -34,3 +34,5 @@ h2.lib-h { margin: var(--s-5) 0 var(--s-2); padding: 0; color: var(--text-2); le
 .lib-item:not(:has(.icon)) { padding-right: var(--s-4); }
 .lib-item .icon.danger { color: var(--danger); }
 @media (prefers-reduced-motion: reduce) { .lib-seg button, .lib-groups button, .lib-add-btn { transition: none; } }
+
+.lib-item .lib-item-name { flex: 1; min-width: 0; }

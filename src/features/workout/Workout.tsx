@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import InfoButton from '../../components/ExerciseInfo'
 import ExercisePicker from '../../components/ExercisePicker'
 import { MinusIcon, PencilIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
 import { deleteTemplate, listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
@@ -335,6 +336,10 @@ export default function Workout() {
 
       {exerciseId ? (
         <div ref={entryCard}>
+          <div className="howto">
+            <span className="cap">{nameOf(exerciseId)}</span>
+            <InfoButton exerciseId={exerciseId} name={nameOf(exerciseId)} />
+          </div>
           <div className="setblk">
             <div className="setline">
               <span className="big">

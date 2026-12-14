@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { addExercise, deleteExercise, listExercises } from '../../db/store'
 import Backup from '../../backup/Backup'
+import InfoButton from '../../components/ExerciseInfo'
 import ThemePicker from '../../components/ThemePicker'
 import type { Exercise } from '../../db/types'
 import SwipeRow from '../../components/SwipeRow'
@@ -95,6 +96,7 @@ export default function Library() {
               const row = (
                 <div className="lib-item">
                   <span className="lib-item-name">{e.name}</span>
+                  <InfoButton exerciseId={e.id} name={e.name} />
                   {e.builtIn ? null : <span className="lib-custom">Custom</span>}
                 </div>
               )

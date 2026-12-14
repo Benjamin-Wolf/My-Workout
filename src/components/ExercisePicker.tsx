@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Exercise } from '../db/types'
+import InfoButton from './ExerciseInfo'
 
 interface Props {
   exercises: Exercise[]
@@ -45,10 +46,13 @@ export default function ExercisePicker({ exercises, onPick, onClose, title = 'Ch
           </div>
         )}
         {shown.map((e) => (
-          <button key={e.id} className="card row pick" onClick={() => onPick(e)}>
-            <span className="ex-name">{e.name}</span>
-            <span className="pill">{e.muscleGroup}</span>
-          </button>
+          <div key={e.id} className="pick-wrap">
+            <button className="card row pick" onClick={() => onPick(e)}>
+              <span className="ex-name">{e.name}</span>
+              <span className="pill">{e.muscleGroup}</span>
+            </button>
+            <InfoButton exerciseId={e.id} name={e.name} />
+          </div>
         ))}
       </div>
     </div>

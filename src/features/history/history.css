@@ -91,3 +91,5 @@ button.sess-head:active { background: var(--surface); }
 }
 
 .ex-block h3 .h3-r { display: inline-flex; align-items: center; gap: 4px; }
+
+.ex-block h3 .h3-l { display: inline-flex; align-items: center; }

@@ -9,6 +9,16 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        // Exercise photos are big: cache each one the first time it is viewed, then serve offline.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/exercises/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'exercise-photos', expiration: { maxEntries: 150 } },
+          },
+        ],
+      },
       manifest: {
         name: 'Workout Tracker',
         short_name: 'Workouts',

@@ -329,3 +329,7 @@ button.primary svg { width: 22px; height: 22px; flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+.sheet-list .pick-wrap { display: flex; align-items: center; border-top: 1px solid var(--border); }
+.sheet-list .pick-wrap .pick { flex: 1; border-top: 0; min-width: 0; }
+.sheet-list .pick-wrap .info-btn { margin: 0 var(--s-1) 0 var(--s-2); }
