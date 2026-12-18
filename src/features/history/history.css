@@ -17,9 +17,9 @@
 
 .sess { border-top: 1px solid var(--border); }
 .sess:last-child { border-bottom: 1px solid var(--border); }
-button.sess-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--s-3); align-items: flex-start; width: 100%;
+div.sess-head { cursor: pointer; background: none; color: inherit; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--s-3); align-items: flex-start; width: 100%;
   min-height: 76px; padding: 12px var(--s-4); text-align: left; transition: background var(--dur) var(--ease); }
-button.sess-head:active { background: var(--surface); }
+div.sess-head:active { background: var(--surface); }
 .sess-date { text-align: center; line-height: 1; padding-top: 2px; }
 .sess-date b { display: block; font-size: 26px; }
 .sess-date .mc { display: block; margin-top: 5px; font-size: 10px; letter-spacing: 0.1em; }

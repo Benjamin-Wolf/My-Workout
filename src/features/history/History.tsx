@@ -132,7 +132,10 @@ export default function History() {
                 }}
               >
               <div className={`sess${isOpen ? ' open' : ''}`}>
-                <button className="plain sess-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)}>
+                <div
+                  className="sess-head"
+                  onClick={() => setOpen(isOpen ? null : s.id)}
+                >
                   <span className="sess-date" aria-hidden="true">
                     <b className="mn">{String(d.getDate()).padStart(2, '0')}</b>
                     <span className="mc">{d.toLocaleDateString(undefined, { weekday: 'short' })}</span>
@@ -143,7 +146,7 @@ export default function History() {
                       <span className="sess-top">
                         Top{' '}
                         <b>
-                          {nameOf(top.exerciseId)} {toDisplay(top.weightKg, unit)} × {top.reps}
+                          <ExerciseLink exerciseId={top.exerciseId} name={nameOf(top.exerciseId)} /> {toDisplay(top.weightKg, unit)} × {top.reps}
                         </b>
                       </span>
                     )}
@@ -154,7 +157,9 @@ export default function History() {
                     </span>
                     <span className="sess-chips">
                       {exIds.map((id) => (
-                        <i key={id}>{nameOf(id)}</i>
+                        <i key={id}>
+                          <ExerciseLink exerciseId={id} name={nameOf(id)} />
+                        </i>
                       ))}
                     </span>
                   </span>
@@ -163,7 +168,7 @@ export default function History() {
                     <span className="mc">{unit}</span>
                     <ChevronIcon open={isOpen} />
                   </span>
-                </button>
+                </div>
                 <div className="sess-body">
                   <div>
                     <div className="sess-detail">

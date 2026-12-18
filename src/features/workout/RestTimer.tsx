@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { REST_STEP_SECONDS, formatClock, getRestSeconds, remainingSeconds } from '../../lib/rest'
 import { playAlert } from '../../lib/restAlert'
 import './restTimer.css'
@@ -7,7 +7,7 @@ interface Props {
   /** Small uppercase context line, e.g. "Push Day - 2 of 5". */
   caption: string
   /** Current exercise (or screen) name. */
-  title: string
+  title: ReactNode
   endsAt: number | null
   onAdjust: (deltaSeconds: number) => void
   onDismiss: () => void

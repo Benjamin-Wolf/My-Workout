@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
 import { DownIcon, UpIcon } from '../../components/Icons'
+import ExerciseLink from '../../components/ExerciseDetail'
 import SwipeRow from '../../components/SwipeRow'
 import { deleteTemplate, saveTemplate } from '../../db/store'
 import type { Exercise, TemplateExercise, WorkoutTemplate } from '../../db/types'
@@ -56,7 +57,9 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
         <SwipeRow key={i} className="sw-card sw-round" label={nameOf(it.exerciseId)} onDelete={() => setItems((l) => l.filter((_, idx) => idx !== i))}>
         <div className="card stack">
           <div className="row">
-            <span className="card-title grow">{nameOf(it.exerciseId)}</span>
+            <span className="card-title grow">
+              <ExerciseLink exerciseId={it.exerciseId} name={nameOf(it.exerciseId)} />
+            </span>
             <span className="row" style={{ gap: 0 }}>
               <button className="icon" onClick={() => move(i, -1)} aria-label="Move up" disabled={i === 0}>
                 <UpIcon />

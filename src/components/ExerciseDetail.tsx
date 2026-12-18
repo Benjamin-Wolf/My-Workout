@@ -36,7 +36,7 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
   const compact = (kg: number) => Math.round(toDisplay(kg, unit)).toLocaleString('en-US')
 
   return (
-    <div className="sheet xd-sheet" role="dialog" aria-label={`${name} history`}>
+    <div className="sheet xd-sheet" role="dialog" aria-label={`${name} history`} onClick={(e) => e.stopPropagation()}>
       <div className="sheet-head">
         <strong>{name}</strong>
         <button className="link" onClick={onClose}>

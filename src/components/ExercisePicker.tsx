@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Exercise } from '../db/types'
 import InfoButton from './ExerciseInfo'
 
@@ -14,15 +15,18 @@ interface Props {
 export default function ExercisePicker({ exercises, onPick, onClose, title = 'Choose exercise', emptyText }: Props) {
   const [query, setQuery] = useState('')
   const input = useRef<HTMLInputElement>(null)
-  useEffect(() => input.current?.focus(), [])
+  // Only auto-focus with a real keyboard; on phones it pops the keyboard up and gets in the way of scrolling the list.
+  useEffect(() => {
+    if (window.matchMedia('(pointer: fine)').matches) input.current?.focus()
+  }, [])
 
   const q = query.trim().toLowerCase()
   const shown = exercises.filter(
     (e) => !q || e.name.toLowerCase().includes(q) || e.muscleGroup.toLowerCase().includes(q),
   )
 
-  return (
-    <div className="sheet" role="dialog" aria-label={title}>
+  return createPortal(
+    <div className="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
       <div className="sheet-head">
         <strong>{title}</strong>
         <button className="link" onClick={onClose}>
@@ -55,6 +59,7 @@ export default function ExercisePicker({ exercises, onPick, onClose, title = 'Ch
           </div>
         ))}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

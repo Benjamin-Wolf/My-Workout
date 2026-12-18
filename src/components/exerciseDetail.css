@@ -10,3 +10,7 @@
 .xd-h { margin: var(--s-4) 0 var(--s-2); font-size: 16px; }
 .xd-sess { padding: var(--s-3) 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
 .xd-sets { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+
+.sess-chips .xd-link, .sess-top .xd-link { text-decoration: none; color: inherit; font-weight: inherit; letter-spacing: inherit; }
+.ex-row .nm b .xd-link { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-decoration: none; font-weight: 700; }
+.log-ex .xd-link, .wk-head h1 .xd-link { text-decoration: none; letter-spacing: inherit; text-transform: inherit; font-weight: inherit; }

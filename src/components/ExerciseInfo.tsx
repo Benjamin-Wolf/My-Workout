@@ -30,7 +30,7 @@ export default function InfoButton({ exerciseId, name }: { exerciseId: string; n
       </button>
       {open &&
         createPortal(
-          <div className="sheet info-sheet" role="dialog" aria-label={`${name} demo`}>
+          <div className="sheet info-sheet" role="dialog" aria-label={`${name} demo`} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-head">
               <strong>{name}</strong>
               <button className="link" onClick={() => setOpen(false)}>

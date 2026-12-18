@@ -351,7 +351,9 @@ export default function Workout() {
                   <div key={e.exerciseId} className="tpl-ex">
                     <span className="idx">{String(i + 1).padStart(2, '0')}</span>
                     <span className="nm">
-                      <b>{nameOf(e.exerciseId)}</b>
+                      <b>
+                        <ExerciseLink exerciseId={e.exerciseId} name={nameOf(e.exerciseId)} />
+                      </b>
                       <small>
                         {e.targetSets ? `${e.targetSets} × ${e.targetReps || '–'}` : 'No target'}
                         {s ? ` · next ${toDisplay(s.weightKg, unit)} ${unit}` : ' · No history yet'}
@@ -432,7 +434,7 @@ export default function Workout() {
     <>
       <RestTimer
         caption={caption}
-        title={exerciseId ? nameOf(exerciseId) : wkName}
+        title={exerciseId ? <ExerciseLink exerciseId={exerciseId} name={nameOf(exerciseId)} /> : wkName}
         endsAt={restEndsAt}
         onAdjust={(s) => setRestEndsAt((t) => (t === null ? t : t + s * 1000))}
         onDismiss={() => setRestEndsAt(null)}
@@ -441,7 +443,6 @@ export default function Workout() {
       {exerciseId ? (
         <div ref={entryCard}>
           <div className="howto">
-            <ExerciseLink exerciseId={exerciseId} name={nameOf(exerciseId)} />
             <InfoButton exerciseId={exerciseId} name={nameOf(exerciseId)} />
             <span className="grow" />
             <button className="howto-act" onClick={() => setChanging(exerciseId)}>
@@ -583,14 +584,15 @@ export default function Workout() {
           const blocks = p.targetSets || Math.max(done, 1)
           return (
             <SwipeRow key={p.exerciseId} label={nameOf(p.exerciseId)} onDelete={() => removePlanExercise(p.exerciseId)}>
-            <button
+            <div
               className={`pick ex-row${active ? ' cur' : ''}`}
-              aria-pressed={active}
               onClick={() => select(p.exerciseId)}
             >
               <span className="idx">{String(i + 1).padStart(2, '0')}</span>
               <span className="nm">
-                <b>{nameOf(p.exerciseId)}</b>
+                <b>
+                  <ExerciseLink exerciseId={p.exerciseId} name={nameOf(p.exerciseId)} />
+                </b>
                 <small>
                   {p.targetSets ? `${p.targetSets} × ${p.targetReps || '–'}` : 'No target'}
                   {s ? ` · ${toDisplay(s.weightKg, unit)} ${unit}` : ' · No history yet'}
@@ -605,7 +607,7 @@ export default function Workout() {
                 {done}
                 {p.targetSets ? `/${p.targetSets}` : ''}
               </span>
-            </button>
+            </div>
             </SwipeRow>
           )
         })}
@@ -653,7 +655,9 @@ export default function Workout() {
           <div className="log-row">
             <span className="idx">{String(i + 1).padStart(2, '0')}</span>
             <span className="grow">
-              <span className="cap log-ex">{nameOf(s.exerciseId)}</span>
+              <span className="cap log-ex">
+                <ExerciseLink exerciseId={s.exerciseId} name={nameOf(s.exerciseId)} />
+              </span>
               <span className="set-line">
                 <span className="w num">
                   {toDisplay(s.weightKg, unit)}
