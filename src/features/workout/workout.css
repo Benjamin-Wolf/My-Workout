@@ -154,3 +154,13 @@
 .tpl-ex .nm b { font-size: var(--fs-md); }
 .tpl-ex .nm small { color: var(--text-2, var(--dim)); font-size: 13px; }
 .tpl-detail-actions { display: flex; flex-direction: column; gap: var(--s-2); padding-top: var(--s-3); }
+
+.add.pulse { animation: add-pulse 450ms var(--ease); }
+@keyframes add-pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 var(--accent); } 35% { transform: scale(0.97); } 100% { transform: scale(1); box-shadow: 0 0 0 14px transparent; } }
+.pr-flash { margin-top: var(--s-3); padding: var(--s-3) var(--s-4); border: 1.5px solid var(--accent); border-radius: var(--r-md); color: var(--text); animation: pr-in 300ms var(--ease); }
+.pr-flash b { color: var(--accent); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; margin-right: 6px; }
+@keyframes pr-in { from { opacity: 0; transform: translateY(6px); } }
+.teach { margin: 0 0 var(--s-4); padding: var(--s-4); border: 1px dashed var(--border-strong); border-radius: var(--r-md); color: var(--text-2); line-height: 1.45; }
+.teach b { color: var(--text); }
+.howto-act { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .add.pulse, .pr-flash { animation: none; } }

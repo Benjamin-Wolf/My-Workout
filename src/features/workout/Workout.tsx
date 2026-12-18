@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import InfoButton from '../../components/ExerciseInfo'
 import ExerciseLink from '../../components/ExerciseDetail'
+import HoldButton from '../../components/HoldButton'
+import { isPersonalBest } from '../../lib/progress'
 import ExercisePicker from '../../components/ExercisePicker'
 import { MinusIcon, PencilIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
 import { deleteTemplate, listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
@@ -46,6 +48,18 @@ const loadDraft = (): Draft | null => {
   }
 }
 
+const ENTRY_KEY = 'draft-entry'
+/** The exercise and weight/reps being typed survive tab switches and reloads (only while a workout is running). */
+const loadEntry = (d: Draft | null): { exerciseId: string; weight: string; reps: string } => {
+  const blank = { exerciseId: '', weight: '', reps: '' }
+  try {
+    const e = JSON.parse(localStorage.getItem(ENTRY_KEY) ?? 'null')
+    return d && e && d.plan.some((p) => p.exerciseId === e.exerciseId) ? { ...blank, ...e } : blank
+  } catch {
+    return blank
+  }
+}
+
 /** Add `delta` to a numeric text field (blank counts as 0), never below 0, without float noise. */
 const bump = (v: string, delta: number) => {
   const n = parseFloat(v)
@@ -62,9 +76,15 @@ export default function Workout() {
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([])
   const [sessions, setSessions] = useState<Session[]>([])
   const [draft, setDraft] = useState<Draft | null>(loadDraft)
-  const [exerciseId, setExerciseId] = useState('')
-  const [weight, setWeight] = useState('')
-  const [reps, setReps] = useState('')
+  const [entry0] = useState(() => loadEntry(draft))
+  const [exerciseId, setExerciseId] = useState(entry0.exerciseId)
+  const [weight, setWeight] = useState(entry0.weight)
+  const [reps, setReps] = useState(entry0.reps)
+  const [pulse, setPulse] = useState(false)
+  const [prFlash, setPrFlash] = useState('')
+  const [entryErr, setEntryErr] = useState('')
+  const [editErr, setEditErr] = useState('')
+  const [hintSeen, setHintSeen] = useState(() => localStorage.getItem('hint-swipe') === '1')
   const [picking, setPicking] = useState(false)
   // Logged set being edited (index) and whether its exercise picker is open.
   const [editIdx, setEditIdx] = useState<number | null>(null)
@@ -93,10 +113,16 @@ export default function Workout() {
     else localStorage.removeItem(DRAFT_KEY)
   }, [draft])
   useEffect(() => saveRestEndsAt(restEndsAt), [restEndsAt])
+  useEffect(() => {
+    if (draft) localStorage.setItem(ENTRY_KEY, JSON.stringify({ exerciseId, weight, reps }))
+    else localStorage.removeItem(ENTRY_KEY)
+  }, [draft, exerciseId, weight, reps])
   // Starting a workout from a card further down the page shouldn't leave the new screen scrolled.
   const started = !!draft
+  const wasStarted = useRef(started)
   useEffect(() => {
-    if (started) document.querySelector('main')?.scrollTo(0, 0)
+    if (started && !wasStarted.current) document.querySelector('main')?.scrollTo(0, 0)
+    wasStarted.current = started
   }, [started])
 
   const nameOf = (id: string) => exercises.find((e) => e.id === id)?.name ?? 'Unknown'
@@ -149,8 +175,17 @@ export default function Workout() {
   const addSet = () => {
     const w = parseFloat(weight)
     const r = parseInt(reps, 10)
-    if (!exerciseId || !(w >= 0) || !(r > 0)) return
+    if (!exerciseId) return
+    if (!(w >= 0)) return setEntryErr('Enter a weight first (use 0 for bodyweight).')
+    if (!(r > 0)) return setEntryErr('Enter at least 1 rep.')
+    setEntryErr('')
     const set: SetEntry = { exerciseId, weightKg: toKg(w, unit), reps: r }
+    if (isPersonalBest(sessions, draft?.sets ?? [], exerciseId, set.weightKg)) {
+      setPrFlash(`${toDisplay(set.weightKg, unit)} ${unit} × ${r}`)
+      setTimeout(() => setPrFlash(''), 3000)
+    }
+    setPulse(true)
+    setTimeout(() => setPulse(false), 450)
     setDraft((d) => (d ? { ...d, sets: [...d.sets, set] } : d))
     primeAlert()
     setRestEndsAt(Date.now() + getRestSeconds() * 1000)
@@ -179,10 +214,10 @@ export default function Workout() {
   }
 
   /** Drop an exercise from the workout (and any sets already logged for it, after a confirm). */
-  const removePlanExercise = (id: string) => {
+  const removePlanExercise = (id: string, confirmed = false) => {
     if (!draft) return
     const n = draft.sets.filter((s) => s.exerciseId === id).length
-    if (n && !confirm(`Remove ${nameOf(id)} and its ${n} logged ${n === 1 ? 'set' : 'sets'}?`)) return
+    if (n && !confirmed && !confirm(`Remove ${nameOf(id)} and its ${n} logged ${n === 1 ? 'set' : 'sets'}?`)) return
     const plan = draft.plan.filter((p) => p.exerciseId !== id)
     setDraft({ ...draft, plan, sets: draft.sets.filter((s) => s.exerciseId !== id) })
     if (exerciseId === id) {
@@ -195,6 +230,7 @@ export default function Workout() {
   const startEditSet = (i: number) => {
     const s = draft?.sets[i]
     if (!s) return
+    setEditErr('')
     setEditIdx(i)
     setEWeight(String(toDisplay(s.weightKg, unit)))
     setEReps(String(s.reps))
@@ -202,7 +238,9 @@ export default function Workout() {
   const saveEditSet = () => {
     const w = parseFloat(eWeight)
     const r = parseInt(eReps, 10)
-    if (editIdx === null || !(w >= 0) || !(r > 0)) return
+    if (editIdx === null) return
+    if (!(w >= 0) || !(r > 0)) return setEditErr(!(w >= 0) ? 'Enter a weight (0 for bodyweight).' : 'Enter at least 1 rep.')
+    setEditErr('')
     setDraft((d) => (d ? updateSet(d, editIdx, toKg(w, unit), r) : d))
     setEditIdx(null)
   }
@@ -231,6 +269,8 @@ export default function Workout() {
       templateId: draft.templateId,
       sets: draft.sets,
     })
+    localStorage.setItem('hint-swipe', '1')
+    setHintSeen(true)
     setDraft(null)
     setRestEndsAt(null)
     setExerciseId('')
@@ -238,11 +278,9 @@ export default function Workout() {
   }
 
   const discard = () => {
-    if (confirm('Discard this workout?')) {
-      setDraft(null)
-      setRestEndsAt(null)
-      setExerciseId('')
-    }
+    setDraft(null)
+    setRestEndsAt(null)
+    setExerciseId('')
   }
 
   if (building) {
@@ -272,6 +310,12 @@ export default function Workout() {
         <div className="cap">{today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
         <h1 className="start-title">Workout</h1>
         {nudge && <div className="nudge" role="status">{nudge}</div>}
+        {!sessions.length && (
+          <div className="teach">
+            <b>New here?</b> Tap a workout below to preview it, or start an empty one and add exercises as you go. Your finished
+            sessions, stats and progress charts will show up in the other tabs.
+          </div>
+        )}
         <button className="start-cta" onClick={() => setPicking(true)}>
           <span>
             <b>Start empty workout</b>
@@ -444,13 +488,18 @@ export default function Workout() {
         <div ref={entryCard}>
           <div className="howto">
             <InfoButton exerciseId={exerciseId} name={nameOf(exerciseId)} />
-            <span className="grow" />
             <button className="howto-act" onClick={() => setChanging(exerciseId)}>
               Change
             </button>
-            <button className="howto-act danger" onClick={() => removePlanExercise(exerciseId)}>
+            <span className="grow" />
+            <HoldButton
+              className="howto-act danger"
+              needsHold={draft.sets.some((s) => s.exerciseId === exerciseId)}
+              onConfirm={() => removePlanExercise(exerciseId, true)}
+              label="Remove exercise"
+            >
               Remove
-            </button>
+            </HoldButton>
           </div>
           <div className="setblk">
             <div className="setline">
@@ -557,7 +606,17 @@ export default function Workout() {
             </div>
           </div>
 
-          <button className="add" onClick={addSet}>
+          {entryErr && (
+            <p className="field-err" role="alert">
+              {entryErr}
+            </p>
+          )}
+          {prFlash && (
+            <div className="pr-flash" role="status">
+              <b>New personal best</b> {prFlash}
+            </div>
+          )}
+          <button className={`add${pulse ? ' pulse' : ''}`} onClick={addSet}>
             <span>Add set {activeDone + 1}</span>
             <span className="num">
               {weight || 0} × {reps || 0}
@@ -624,6 +683,7 @@ export default function Workout() {
           </span>
         </div>
       )}
+      {draft.sets.length > 0 && !hintSeen && <p className="field-hint">Swipe a set left to delete it, or tap the pencil to edit.</p>}
       <div className="log rows">
         {draft.sets.map((s, i) => (
           editIdx === i ? (
@@ -638,6 +698,11 @@ export default function Workout() {
                   <input inputMode="numeric" value={eReps} onChange={(e) => setEReps(e.target.value)} />
                 </label>
               </div>
+              {editErr && (
+                <p className="field-err" role="alert">
+                  {editErr}
+                </p>
+              )}
               <button className="log-edit-btn" onClick={() => setMovingIdx(i)}>
                 Exercise: {nameOf(s.exerciseId)} · change
               </button>
@@ -683,9 +748,10 @@ export default function Workout() {
         <button className="primary" onClick={finish} disabled={!draft.sets.length}>
           Finish workout
         </button>
-        <button className="link danger center" onClick={discard}>
+        {!draft.sets.length && <p className="field-hint">Log at least one set to finish.</p>}
+        <HoldButton className="link danger center" onConfirm={discard} needsHold={!!draft.sets.length} label="Discard workout">
           Discard
-        </button>
+        </HoldButton>
       </div>
 
       {picking && (

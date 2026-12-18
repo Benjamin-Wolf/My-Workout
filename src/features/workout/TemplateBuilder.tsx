@@ -2,6 +2,7 @@ import { useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
 import { DownIcon, UpIcon } from '../../components/Icons'
 import ExerciseLink from '../../components/ExerciseDetail'
+import HoldButton from '../../components/HoldButton'
 import SwipeRow from '../../components/SwipeRow'
 import { deleteTemplate, saveTemplate } from '../../db/store'
 import type { Exercise, TemplateExercise, WorkoutTemplate } from '../../db/types'
@@ -45,7 +46,10 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
     <>
       <h1>{isNew ? 'New workout' : 'Edit workout'}</h1>
       <div className="card stack">
-        <input aria-label="Workout name" placeholder="Workout name" value={name} onChange={(e) => setName(e.target.value)} />
+        <label className="field-label cap" htmlFor="wk-name">
+          Workout name
+        </label>
+        <input id="wk-name" placeholder="e.g. Push Day" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       {!items.length && (
         <div className="empty">
@@ -96,21 +100,23 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
       <button className="primary" onClick={save} disabled={!name.trim() || !items.length}>
         Save workout
       </button>
+      {(!name.trim() || !items.length) && (
+        <p className="field-hint">{!name.trim() ? 'Name the workout to save it.' : 'Add at least one exercise to save it.'}</p>
+      )}
       <button className="link center" onClick={onDone}>
         Cancel
       </button>
       {!isNew && (
-        <button
+        <HoldButton
           className="link danger center"
-          onClick={async () => {
-            if (confirm('Delete this workout?')) {
-              await deleteTemplate(template.id)
-              onDone()
-            }
+          label="Delete workout"
+          onConfirm={async () => {
+            await deleteTemplate(template.id)
+            onDone()
           }}
         >
           Delete workout
-        </button>
+        </HoldButton>
       )}
       {picking && (
         <ExercisePicker

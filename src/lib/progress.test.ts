@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Session } from '../db/types'
-import { loggedExerciseIds, progressFor, bestPoint, newRecord } from './progress'
+import { loggedExerciseIds, progressFor, bestPoint, newRecord, isPersonalBest } from './progress'
 
 const s = (t: number, sets: [string, number, number][]): Session => ({
   id: `s${t}`,
@@ -41,5 +41,17 @@ describe('newRecord / bestPoint', () => {
   it('picks the most recent of equal best points', () => {
     expect(bestPoint([p(1, 100), p(2, 100), p(3, 90)])?.t).toBe(2)
     expect(bestPoint([])).toBeNull()
+  })
+})
+
+describe('isPersonalBest', () => {
+  const sess = [{ id: 'a', startedAt: 1, sets: [{ exerciseId: 'x', weightKg: 100, reps: 5 }] }]
+  it('needs a heavier weight than anything before', () => {
+    expect(isPersonalBest(sess, [], 'x', 105)).toBe(true)
+    expect(isPersonalBest(sess, [], 'x', 100)).toBe(false)
+    expect(isPersonalBest(sess, [{ exerciseId: 'x', weightKg: 110 }], 'x', 105)).toBe(false)
+  })
+  it('is not a record the first time an exercise is logged', () => {
+    expect(isPersonalBest(sess, [], 'y', 50)).toBe(false)
   })
 })

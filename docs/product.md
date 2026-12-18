@@ -36,3 +36,6 @@ Built-in exercises have a (?) button (Workout, picker, Library, History) opening
 - Tapping an exercise name (Workout, History, Library) opens its stats and full history.
 - Tapping a workout card on the start screen opens a detail sheet (exercises, targets, next suggested weight) with Start / Edit.
 - Every exercise name (Workout header/plan/logged sets/workout detail, builder, History chips and top set, Library) opens that exercise stats page.
+
+## Feel and feedback
+Add set pulses and flags personal bests; hold-to-confirm replaces dialogs for Discard / Remove (with sets) / Delete workout; plain-language errors and disabled-button hints; tab and segmented-control glide; scroll position, current exercise and typed weight/reps survive tab switches.

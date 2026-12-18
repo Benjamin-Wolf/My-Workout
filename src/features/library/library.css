@@ -9,7 +9,10 @@
   font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
 .lib-seg button + button { border-left: 1px solid var(--border-strong); }
-.lib-seg button.on { background: var(--text); color: var(--bg); }
+.lib-seg { position: relative; }
+.lib-seg .seg-glide { top: 0; bottom: 0; left: 0; width: calc(100% / var(--n, 2)); transform: translateX(calc(var(--i, 0) * 100%)); border-radius: 0; }
+.lib-seg button { position: relative; z-index: 1; }
+.lib-seg button.on { background: none; color: var(--bg); }
 .lib-seg button:not(.on):active { background: var(--surface-2); }
 .lib-add input { background: var(--bg); }
 .lib-groups { display: flex; flex-wrap: wrap; gap: 6px; }

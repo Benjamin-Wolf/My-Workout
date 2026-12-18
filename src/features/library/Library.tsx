@@ -25,8 +25,10 @@ export default function Library() {
     refresh()
   }, [])
 
+  const [nameErr, setNameErr] = useState('')
   const add = async () => {
-    if (!name.trim()) return
+    if (!name.trim()) return setNameErr('Give the exercise a name first.')
+    setNameErr('')
     await addExercise(name.trim(), group)
     setName('')
     refresh()
@@ -47,6 +49,7 @@ export default function Library() {
           <span className="lib-card-title">Weights in {unit === 'lb' ? 'pounds' : 'kilograms'}</span>
         </div>
         <div className="lib-seg" role="group" aria-label="Weight unit">
+          <span className="seg-glide" aria-hidden="true" style={{ ['--i' as string]: unit === 'lb' ? 0 : 1, ['--n' as string]: 2 }} />
           {(['lb', 'kg'] as const).map((u) => (
             <button key={u} className={u === unit ? 'on' : ''} aria-pressed={u === unit} onClick={() => setUnit(u)}>
               {u}
@@ -61,13 +64,24 @@ export default function Library() {
 
       <div className="lib-card lib-add">
         <span className="mc">Add exercise</span>
+        <label className="field-label cap" htmlFor="new-ex-name">
+          Name
+        </label>
         <input
-          aria-label="Exercise name"
-          placeholder="Name"
+          id="new-ex-name"
+          placeholder="e.g. Cable Lateral Raise"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => {
+            setName(e.target.value)
+            setNameErr('')
+          }}
           onKeyDown={(e) => e.key === 'Enter' && add()}
         />
+        {nameErr && (
+          <p className="field-err" role="alert">
+            {nameErr}
+          </p>
+        )}
         <div className="lib-groups" role="group" aria-label="Muscle group">
           {GROUPS.map((g) => (
             <button key={g} className={g === group ? 'on' : ''} aria-pressed={g === group} onClick={() => setGroup(g)}>

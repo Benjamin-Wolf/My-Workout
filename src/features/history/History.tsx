@@ -26,10 +26,16 @@ export default function History() {
   const { unit } = useUnit()
   const [sessions, setSessions] = useState<Session[]>([])
   const [exercises, setExercises] = useState<Exercise[]>([])
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpenRaw] = useState<string | null>(() => sessionStorage.getItem('history-open'))
+  const setOpen = (id: string | null) => {
+    setOpenRaw(id)
+    if (id) sessionStorage.setItem('history-open', id)
+    else sessionStorage.removeItem('history-open')
+  }
   const [editing, setEditing] = useState<{ sid: string; i: number } | null>(null)
   const [weight, setWeight] = useState('')
   const [reps, setReps] = useState('')
+  const [editErr, setEditErr] = useState('')
   // Changing exercise: a single set (index) or every set of an exercise block.
   const [moving, setMoving] = useState<{ s: Session; from: string; index?: number } | null>(null)
 
@@ -49,6 +55,7 @@ export default function History() {
   }
 
   const startEdit = (s: Session, i: number) => {
+    setEditErr('')
     setEditing({ sid: s.id, i })
     setWeight(String(toDisplay(s.sets[i].weightKg, unit)))
     setReps(String(s.sets[i].reps))
@@ -57,7 +64,8 @@ export default function History() {
   const saveEdit = (s: Session, i: number) => {
     const w = parseFloat(weight)
     const r = parseInt(reps, 10)
-    if (!(w >= 0) || !(r > 0)) return
+    if (!(w >= 0) || !(r > 0)) return setEditErr(!(w >= 0) ? 'Enter a weight (0 for bodyweight).' : 'Enter at least 1 rep.')
+    setEditErr('')
     persist(updateSet(s, i, toKg(w, unit), r))
   }
 
@@ -212,6 +220,11 @@ export default function History() {
                                           <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value)} />
                                         </label>
                                       </div>
+                                      {editErr && (
+                                        <p className="field-err" role="alert">
+                                          {editErr}
+                                        </p>
+                                      )}
                                       <button className="hs-btn" onClick={() => setMoving({ s, from: exId, index: i })}>
                                         Exercise: {nameOf(exId)} · change
                                       </button>

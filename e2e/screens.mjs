@@ -67,7 +67,7 @@ try {
   await page.locator('input[type=file]').setInputFiles(file)
   await page.getByText(/Imported/).waitFor()
   await shot('l1-library-top')
-  await page.getByPlaceholder('Name').fill('Zercher Squat')
+  await page.getByLabel('Name', { exact: true }).fill('Zercher Squat')
   await page.getByRole('button', { name: 'Legs' }).click()
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await page.reload()

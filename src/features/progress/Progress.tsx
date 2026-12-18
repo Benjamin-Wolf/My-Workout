@@ -82,6 +82,7 @@ export default function Progress() {
       </button>
 
       <div className="prog-seg" role="group" aria-label="Time range">
+        <span className="seg-glide" aria-hidden="true" style={{ ['--i' as string]: RANGES.indexOf(range), ['--n' as string]: RANGES.length }} />
         {RANGES.map((r) => (
           <button
             key={r}

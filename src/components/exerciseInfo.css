@@ -12,3 +12,6 @@
 @media (prefers-reduced-motion: reduce) { .info-photos.two img:nth-child(1) { animation: none; opacity: 1 } .info-photos.two img:nth-child(2) { animation: none; opacity: 0 } }
 .info-muscles { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--s-3) 0; }
 .info-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: var(--s-2); color: var(--text); line-height: 1.45; font-size: 15px; }
+
+.info-btn { position: relative; }
+.info-btn::after { content: ""; position: absolute; inset: -9px; }
