@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronIcon, ClockIcon, PencilIcon } from '../../components/Icons'
+import ExerciseLink from '../../components/ExerciseDetail'
 import InfoButton from '../../components/ExerciseInfo'
 import ExercisePicker from '../../components/ExercisePicker'
 import SwipeRow from '../../components/SwipeRow'
@@ -173,7 +174,7 @@ export default function History() {
                           <div key={exId} className="ex-block">
                             <h3>
                               <span className="h3-l">
-                                {nameOf(exId)}
+                                <ExerciseLink exerciseId={exId} name={nameOf(exId)} />
                                 <InfoButton exerciseId={exId} name={nameOf(exId)} />
                               </span>
                               <span className="h3-r">

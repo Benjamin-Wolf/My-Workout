@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { addExercise, deleteExercise, listExercises } from '../../db/store'
 import Backup from '../../backup/Backup'
+import ExerciseLink from '../../components/ExerciseDetail'
+import RestSettings from '../../components/RestSettings'
 import InfoButton from '../../components/ExerciseInfo'
 import ThemePicker from '../../components/ThemePicker'
 import type { Exercise } from '../../db/types'
@@ -53,6 +55,8 @@ export default function Library() {
         </div>
       </div>
 
+      <RestSettings />
+
       <ThemePicker />
 
       <div className="lib-card lib-add">
@@ -95,7 +99,9 @@ export default function Library() {
             {list.map((e) => {
               const row = (
                 <div className="lib-item">
-                  <span className="lib-item-name">{e.name}</span>
+                  <span className="lib-item-name">
+                    <ExerciseLink exerciseId={e.id} name={e.name} />
+                  </span>
                   <InfoButton exerciseId={e.id} name={e.name} />
                   {e.builtIn ? null : <span className="lib-custom">Custom</span>}
                 </div>

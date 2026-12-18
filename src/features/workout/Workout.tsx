@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import InfoButton from '../../components/ExerciseInfo'
+import ExerciseLink from '../../components/ExerciseDetail'
 import ExercisePicker from '../../components/ExercisePicker'
 import { MinusIcon, PencilIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
 import { deleteTemplate, listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
 import type { Exercise, Session, SetEntry, TemplateExercise, WorkoutTemplate } from '../../db/types'
-import { moveSet, updateSet } from '../../lib/sessions'
+import { moveExercise, moveSet, updateSet } from '../../lib/sessions'
 import { lastSetsFrom, suggest } from '../../lib/suggest'
 import { toDisplay, toKg } from '../../units'
 import { useUnit } from '../../useUnit'
 import { backupNudge, readLastBackup } from '../../backup/nudge'
-import { DEFAULT_REST_SECONDS } from '../../lib/rest'
+import { getRestSeconds, loadRestEndsAt, saveRestEndsAt } from '../../lib/rest'
+import { primeAlert } from '../../lib/restAlert'
 import { useWakeLock } from '../../lib/useWakeLock'
 import SwipeRow from '../../components/SwipeRow'
 import RestTimer from './RestTimer'
@@ -71,7 +73,8 @@ export default function Workout() {
   const [movingIdx, setMovingIdx] = useState<number | null>(null)
   const entryCard = useRef<HTMLDivElement>(null)
   const [building, setBuilding] = useState<{ t: WorkoutTemplate; isNew: boolean } | null>(null)
-  const [restEndsAt, setRestEndsAt] = useState<number | null>(null)
+  const [restEndsAt, setRestEndsAt] = useState<number | null>(() => (loadDraft() ? loadRestEndsAt() : null))
+  const [changing, setChanging] = useState<string | null>(null)
   useWakeLock(!!draft)
 
   const reload = () => {
@@ -88,6 +91,12 @@ export default function Workout() {
     if (draft) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
     else localStorage.removeItem(DRAFT_KEY)
   }, [draft])
+  useEffect(() => saveRestEndsAt(restEndsAt), [restEndsAt])
+  // Starting a workout from a card further down the page shouldn't leave the new screen scrolled.
+  const started = !!draft
+  useEffect(() => {
+    if (started) document.querySelector('main')?.scrollTo(0, 0)
+  }, [started])
 
   const nameOf = (id: string) => exercises.find((e) => e.id === id)?.name ?? 'Unknown'
 
@@ -142,7 +151,44 @@ export default function Workout() {
     if (!exerciseId || !(w >= 0) || !(r > 0)) return
     const set: SetEntry = { exerciseId, weightKg: toKg(w, unit), reps: r }
     setDraft((d) => (d ? { ...d, sets: [...d.sets, set] } : d))
-    setRestEndsAt(Date.now() + DEFAULT_REST_SECONDS * 1000)
+    primeAlert()
+    setRestEndsAt(Date.now() + getRestSeconds() * 1000)
+  }
+
+  const suggestFor = (id: string, targetReps?: number) => {
+    const sug = suggest(lastSetsFrom(sessions, id), unit, targetReps || undefined)
+    setWeight(sug ? String(toDisplay(sug.weightKg, unit)) : '')
+    setReps(sug ? String(sug.reps) : '')
+  }
+
+  /** Swap a workout exercise for another one; its logged sets and targets move with it. */
+  const changePlanExercise = (oldId: string, newId: string) => {
+    if (oldId === newId) return
+    setDraft((d) => {
+      if (!d) return d
+      const target = d.plan.find((p) => p.exerciseId === oldId)
+      const exists = d.plan.some((p) => p.exerciseId === newId)
+      const plan = exists
+        ? d.plan.filter((p) => p.exerciseId !== oldId)
+        : d.plan.map((p) => (p.exerciseId === oldId ? { ...p, exerciseId: newId } : p))
+      return { ...moveExercise(d, oldId, newId), plan: target || exists ? plan : [...plan, { exerciseId: newId, targetSets: 0, targetReps: 0 }] }
+    })
+    setExerciseId(newId)
+    suggestFor(newId, draft?.plan.find((p) => p.exerciseId === oldId)?.targetReps)
+  }
+
+  /** Drop an exercise from the workout (and any sets already logged for it, after a confirm). */
+  const removePlanExercise = (id: string) => {
+    if (!draft) return
+    const n = draft.sets.filter((s) => s.exerciseId === id).length
+    if (n && !confirm(`Remove ${nameOf(id)} and its ${n} logged ${n === 1 ? 'set' : 'sets'}?`)) return
+    const plan = draft.plan.filter((p) => p.exerciseId !== id)
+    setDraft({ ...draft, plan, sets: draft.sets.filter((s) => s.exerciseId !== id) })
+    if (exerciseId === id) {
+      const next = plan[0]?.exerciseId ?? ''
+      setExerciseId(next)
+      if (next) suggestFor(next, plan[0].targetReps)
+    }
   }
 
   const startEditSet = (i: number) => {
@@ -337,8 +383,15 @@ export default function Workout() {
       {exerciseId ? (
         <div ref={entryCard}>
           <div className="howto">
-            <span className="cap">{nameOf(exerciseId)}</span>
+            <ExerciseLink exerciseId={exerciseId} name={nameOf(exerciseId)} />
             <InfoButton exerciseId={exerciseId} name={nameOf(exerciseId)} />
+            <span className="grow" />
+            <button className="howto-act" onClick={() => setChanging(exerciseId)}>
+              Change
+            </button>
+            <button className="howto-act danger" onClick={() => removePlanExercise(exerciseId)}>
+              Remove
+            </button>
           </div>
           <div className="setblk">
             <div className="setline">
@@ -471,8 +524,8 @@ export default function Workout() {
           const full = p.targetSets > 0 && done >= p.targetSets
           const blocks = p.targetSets || Math.max(done, 1)
           return (
+            <SwipeRow key={p.exerciseId} label={nameOf(p.exerciseId)} onDelete={() => removePlanExercise(p.exerciseId)}>
             <button
-              key={p.exerciseId}
               className={`pick ex-row${active ? ' cur' : ''}`}
               aria-pressed={active}
               onClick={() => select(p.exerciseId)}
@@ -495,6 +548,7 @@ export default function Workout() {
                 {p.targetSets ? `/${p.targetSets}` : ''}
               </span>
             </button>
+            </SwipeRow>
           )
         })}
       </div>
@@ -579,6 +633,18 @@ export default function Workout() {
           onPick={(e) => {
             setPicking(false)
             addToPlan(e.id)
+          }}
+        />
+      )}
+      {changing !== null && (
+        <ExercisePicker
+          title="Change exercise"
+          exercises={exercises}
+          onClose={() => setChanging(null)}
+          onPick={(e) => {
+            const from = changing
+            setChanging(null)
+            changePlanExercise(from, e.id)
           }}
         />
       )}

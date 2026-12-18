@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { REST_STEP_SECONDS, formatClock, remainingSeconds } from '../../lib/rest'
-import { DEFAULT_REST_SECONDS } from '../../lib/rest'
+import { useEffect, useRef, useState } from 'react'
+import { REST_STEP_SECONDS, formatClock, getRestSeconds, remainingSeconds } from '../../lib/rest'
+import { playAlert } from '../../lib/restAlert'
 import './restTimer.css'
 
 interface Props {
@@ -27,7 +27,13 @@ export default function RestTimer({ caption, title, endsAt, onAdjust, onDismiss 
   const idle = endsAt === null
   const left = idle ? 0 : remainingSeconds(endsAt, now)
   const done = !idle && left === 0
-  const pct = idle ? 0 : Math.min(100, Math.max(0, (1 - left / DEFAULT_REST_SECONDS) * 100))
+  // Alert once when the countdown reaches zero (not when returning to a timer that already ended).
+  const wasDone = useRef(done)
+  useEffect(() => {
+    if (done && !wasDone.current) playAlert()
+    wasDone.current = done
+  }, [done])
+  const pct = idle ? 0 : Math.min(100, Math.max(0, (1 - left / getRestSeconds()) * 100))
 
   return (
     <header className={`wk-head${idle ? ' is-idle' : ''}${done ? ' is-done' : ''}`}>

@@ -139,3 +139,8 @@
 
 .howto { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 6px; }
 .howto .cap { margin-right: 2px; }
+
+.howto { gap: 6px; }
+.howto .grow { flex: 1; }
+.howto-act { min-height: 36px; padding: 0 var(--s-3); border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 13px; }
+.howto-act.danger { color: var(--danger); border-color: rgba(255, 107, 107, 0.4); background: transparent; }

@@ -1,0 +1,13 @@
+.rs { display: flex; flex-direction: column; gap: var(--s-3); }
+.rs-row { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; }
+.rs-row .grow { flex: 1; }
+.rs-step { display: flex; align-items: center; gap: 4px; }
+.rs-step button { width: 44px; height: 44px; min-height: 0; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size: 22px; font-weight: 700; }
+.rs-step button:disabled { opacity: 0.3; }
+.rs-step b { min-width: 52px; text-align: center; font-size: 18px; }
+.rs-sw { width: 52px; height: 32px; min-height: 0; padding: 3px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--surface-2); display: flex; }
+.rs-sw i { width: 24px; height: 24px; border-radius: 50%; background: var(--text-2, #8a837b); transition: transform 150ms var(--ease); }
+.rs-sw.on { background: var(--accent-fill); border-color: var(--accent); }
+.rs-sw.on i { transform: translateX(20px); background: var(--on-accent); }
+.rs-test { min-height: 44px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .rs-sw i { transition: none; } }

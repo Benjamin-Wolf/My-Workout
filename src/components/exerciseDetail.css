@@ -1,0 +1,12 @@
+.xd-link { background: none; border: 0; padding: 0; min-height: 0; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 4px; }
+.xd-link:active { color: var(--accent); }
+.xd-sheet { z-index: 40; }
+.xd-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: var(--s-6, 24px); }
+.xd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; margin-bottom: var(--s-3); }
+.xd-grid > div { background: var(--surface); padding: var(--s-3); display: flex; flex-direction: column; gap: 2px; }
+.xd-grid b { font-size: 22px; letter-spacing: -0.02em; }
+.xd-sub { font-size: 12px; color: var(--text-2, var(--dim)); }
+.xd-chart { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-3); margin-bottom: var(--s-3); }
+.xd-h { margin: var(--s-4) 0 var(--s-2); font-size: 16px; }
+.xd-sess { padding: var(--s-3) 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.xd-sets { display: flex; flex-wrap: wrap; gap: 6px 14px; }
