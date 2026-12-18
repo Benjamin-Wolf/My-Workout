@@ -74,6 +74,7 @@ export default function Workout() {
   const entryCard = useRef<HTMLDivElement>(null)
   const [building, setBuilding] = useState<{ t: WorkoutTemplate; isNew: boolean } | null>(null)
   const [restEndsAt, setRestEndsAt] = useState<number | null>(() => (loadDraft() ? loadRestEndsAt() : null))
+  const [viewing, setViewing] = useState<WorkoutTemplate | null>(null)
   const [changing, setChanging] = useState<string | null>(null)
   useWakeLock(!!draft)
 
@@ -293,7 +294,7 @@ export default function Workout() {
             }}
           >
           <div className="card stack tpl">
-            <div>
+            <button className="plain tpl-open" onClick={() => setViewing(t)} aria-label={`View ${t.name} workout`}>
               <div className="tpl-top">
                 <span className="tpl-badge">
                   <DumbbellIcon />
@@ -306,7 +307,7 @@ export default function Workout() {
                 </span>
               </div>
               <div className="card-sub tpl-names">{t.exercises.map((e) => nameOf(e.exerciseId)).join(', ')}</div>
-            </div>
+            </button>
             <div className="tpl-actions">
               <button className="startbtn" onClick={() => startFrom(t)}>
                 Start
@@ -332,6 +333,63 @@ export default function Workout() {
         <button className="card row pick add" onClick={() => setBuilding({ t: blankTemplate(), isNew: true })}>
           <span>+ New custom workout</span>
         </button>
+        {viewing && (
+          <div className="sheet" role="dialog" aria-label={`${viewing.name} workout`}>
+            <div className="sheet-head">
+              <strong>{viewing.name}</strong>
+              <button className="link" onClick={() => setViewing(null)}>
+                Close
+              </button>
+            </div>
+            <div className="sheet-list tpl-detail">
+              <div className="cap">
+                {viewing.exercises.length} exercises · {viewing.exercises.reduce((n, e) => n + e.targetSets, 0)} sets
+              </div>
+              {viewing.exercises.map((e, i) => {
+                const s = suggest(lastSetsFrom(sessions, e.exerciseId), unit, e.targetReps || undefined)
+                return (
+                  <div key={e.exerciseId} className="tpl-ex">
+                    <span className="idx">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="nm">
+                      <b>{nameOf(e.exerciseId)}</b>
+                      <small>
+                        {e.targetSets ? `${e.targetSets} × ${e.targetReps || '–'}` : 'No target'}
+                        {s ? ` · next ${toDisplay(s.weightKg, unit)} ${unit}` : ' · No history yet'}
+                      </small>
+                    </span>
+                    <InfoButton exerciseId={e.exerciseId} name={nameOf(e.exerciseId)} />
+                  </div>
+                )
+              })}
+            </div>
+            <div className="tpl-detail-actions">
+              <button
+                className="primary"
+                onClick={() => {
+                  const t = viewing
+                  setViewing(null)
+                  startFrom(t)
+                }}
+              >
+                Start workout
+              </button>
+              <button
+                className="link center"
+                onClick={() => {
+                  const t = viewing
+                  setViewing(null)
+                  setBuilding(
+                    t.builtIn
+                      ? { t: { ...t, id: `custom-${Date.now()}`, name: `${t.name} (copy)`, builtIn: false }, isNew: true }
+                      : { t, isNew: false },
+                  )
+                }}
+              >
+                {viewing.builtIn ? 'Copy and edit' : 'Edit'}
+              </button>
+            </div>
+          </div>
+        )}
         {picking && (
           <ExercisePicker
             exercises={exercises}

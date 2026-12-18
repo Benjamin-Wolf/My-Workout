@@ -184,7 +184,7 @@ export default function Progress() {
 
       {picking && (
         <ExercisePicker
-          title="Exercise"
+          title="Exercises you've logged"
           exercises={loggedExercises}
           onClose={() => setPicking(false)}
           onPick={(e) => {

@@ -156,6 +156,12 @@ try {
 
   // --- Template start
   await nav('Workout')
+  await page.getByRole('button', { name: 'View Push workout' }).click()
+  await page.getByRole('button', { name: 'Start workout' }).waitFor()
+  check('tapping a workout opens its detail', (await page.locator('.tpl-ex').count()) >= 3)
+  await page.waitForTimeout(450)
+  await shot('05c-workout-detail')
+  await page.locator('.sheet').getByRole('button', { name: 'Close' }).click()
   await page.locator('.card', { hasText: 'Push' }).first().getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByText('Exercises').first().waitFor()
   check('template starts with planned exercises', (await page.locator('.pick').count()) >= 3)

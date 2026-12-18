@@ -34,3 +34,4 @@ Built-in exercises have a (?) button (Workout, picker, Library, History) opening
 - When rest ends: a beep (setting) and vibration where the browser supports it (not iPhone Safari). Audio is primed on the Add set tap.
 - Workout exercises can be changed or removed mid-workout (Change/Remove buttons, swipe on the plan row).
 - Tapping an exercise name (Workout, History, Library) opens its stats and full history.
+- Tapping a workout card on the start screen opens a detail sheet (exercises, targets, next suggested weight) with Start / Edit.
