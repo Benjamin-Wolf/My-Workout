@@ -472,7 +472,6 @@ export default function Workout() {
   const blockCount = activeTarget || activeDone + 1
   const complete = activeTarget > 0 && activeDone >= activeTarget
   const totalVol = draft.sets.reduce((n, s) => n + vol(s.weightKg, s.reps), 0)
-  const sizeOf = (v: string) => (v.length <= 3 ? '' : v.length === 4 ? ' md' : ' sm')
 
   return (
     <>
@@ -553,75 +552,6 @@ export default function Workout() {
             </div>
           )}
 
-          <div className="steppers">
-            <div className="stp">
-              <label>
-                Weight ({unit})
-                <span className="val">
-                  <input
-                    className={`num${sizeOf(weight)}`}
-                    inputMode="decimal"
-                    value={weight}
-                    placeholder="0"
-                    style={{ width: `${Math.max(1, weight.length) + 0.15}ch` }}
-                    onChange={(e) => setWeight(e.target.value)}
-                  />
-                  <span className="unit">{unit}</span>
-                </span>
-              </label>
-              <div className="btns">
-                <button aria-label={`Decrease weight by ${step}`} onClick={() => setWeight(bump(weight, -step))}>
-                  <MinusIcon />
-                </button>
-                <button aria-label={`Increase weight by ${step}`} onClick={() => setWeight(bump(weight, step))}>
-                  <PlusIcon />
-                </button>
-              </div>
-              <div className="step">Step {step} {unit}</div>
-            </div>
-            <div className="stp">
-              <label>
-                Reps
-                <span className="val">
-                  <input
-                    className={`num${sizeOf(reps)}`}
-                    inputMode="numeric"
-                    value={reps}
-                    placeholder="0"
-                    style={{ width: `${Math.max(1, reps.length) + 0.15}ch` }}
-                    onChange={(e) => setReps(e.target.value)}
-                  />
-                  <span className="unit">reps</span>
-                </span>
-              </label>
-              <div className="btns">
-                <button aria-label="Decrease reps" onClick={() => setReps(bump(reps, -1))}>
-                  <MinusIcon />
-                </button>
-                <button aria-label="Increase reps" onClick={() => setReps(bump(reps, 1))}>
-                  <PlusIcon />
-                </button>
-              </div>
-              <div className="step">Step 1 rep</div>
-            </div>
-          </div>
-
-          {entryErr && (
-            <p className="field-err" role="alert">
-              {entryErr}
-            </p>
-          )}
-          {prFlash && (
-            <div className="pr-flash" role="status">
-              <b>New personal best</b> {prFlash}
-            </div>
-          )}
-          <button className={`add${pulse ? ' pulse' : ''}`} onClick={addSet}>
-            <span>Add set {activeDone + 1}</span>
-            <span className="num">
-              {weight || 0} × {reps || 0}
-            </span>
-          </button>
         </div>
       ) : (
         <div className="hint">Pick an exercise below to start logging sets.</div>
@@ -753,6 +683,67 @@ export default function Workout() {
           Discard
         </HoldButton>
       </div>
+
+      {exerciseId && (
+        <div className="pinlog">
+          {entryErr && (
+            <p className="field-err" role="alert">
+              {entryErr}
+            </p>
+          )}
+          {prFlash && (
+            <div className="pr-flash" role="status">
+              <b>New personal best</b> {prFlash}
+            </div>
+          )}
+          <div className="pin-row">
+            <div className="mini">
+              <button aria-label={`Decrease weight by ${step}`} onClick={() => setWeight(bump(weight, -step))}>
+                <MinusIcon />
+              </button>
+              <label className="v">
+                <input
+                  className="num"
+                  aria-label={`Weight (${unit})`}
+                  inputMode="decimal"
+                  value={weight}
+                  placeholder="0"
+                  onChange={(e) => setWeight(e.target.value)}
+                />
+                <small>{unit}</small>
+              </label>
+              <button aria-label={`Increase weight by ${step}`} onClick={() => setWeight(bump(weight, step))}>
+                <PlusIcon />
+              </button>
+            </div>
+            <div className="mini">
+              <button aria-label="Decrease reps" onClick={() => setReps(bump(reps, -1))}>
+                <MinusIcon />
+              </button>
+              <label className="v">
+                <input
+                  className="num"
+                  aria-label="Reps"
+                  inputMode="numeric"
+                  value={reps}
+                  placeholder="0"
+                  onChange={(e) => setReps(e.target.value)}
+                />
+                <small>reps</small>
+              </label>
+              <button aria-label="Increase reps" onClick={() => setReps(bump(reps, 1))}>
+                <PlusIcon />
+              </button>
+            </div>
+          </div>
+          <button className={`add${pulse ? ' pulse' : ''}`} onClick={addSet}>
+            <span>Add set {activeDone + 1}</span>
+            <span className="num">
+              {weight || 0} × {reps || 0}
+            </span>
+          </button>
+        </div>
+      )}
 
       {picking && (
         <ExercisePicker

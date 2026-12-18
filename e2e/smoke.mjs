@@ -87,8 +87,8 @@ try {
     if (!shots_taken.search) { await shot('01c-picker-search'); shots_taken.search = true }
     await page.locator('.sheet .pick').filter({ has: page.getByText('Barbell Bench Press', { exact: true }) }).click()
     for (let i = 0; i < sets; i++) {
-      await page.locator('label:has-text("Weight") input').fill(String(weight))
-      await page.locator('label:has-text("Reps") input').fill(String(reps))
+      await page.getByLabel(/^Weight/).fill(String(weight))
+      await page.getByLabel('Reps', { exact: true }).fill(String(reps))
       await page.getByRole('button', { name: 'Add set' }).click()
     }
   }
@@ -127,7 +127,7 @@ try {
   await page.locator('.sheet .pick').filter({ has: page.getByText('Barbell Bench Press', { exact: true }) }).click()
   const sugText = await page.getByText(/Suggested:/).innerText()
   check('suggestion shows progression (140 lb)', /140 lb/.test(sugText), sugText)
-  check('inputs prefilled with suggestion', (await page.locator('label:has-text("Weight") input').inputValue()) === '140')
+  check('inputs prefilled with suggestion', (await page.getByLabel(/^Weight/).inputValue()) === '140')
   await shot('03-suggestion')
   await page.getByRole('button', { name: 'Add set' }).click()
   check('a heavier set shows the personal-best flash', (await page.locator('.pr-flash').count()) === 1)
@@ -205,12 +205,12 @@ try {
   await page.locator('.card', { hasText: 'Push' }).first().getByRole('button', { name: 'Start', exact: true }).click()
   await page.getByText('Exercises').first().waitFor()
   await page.locator('.ex-row .idx').first().click()
-  await page.locator('label:has-text("Weight") input').fill('')
+  await page.getByLabel(/^Weight/).fill('')
   await page.getByRole('button', { name: 'Add set' }).click()
   check('adding a set without a weight explains the fix', (await page.getByRole('alert').filter({ hasText: 'Enter a weight' }).count()) === 1)
   check('finish is explained while disabled', (await page.getByText('Log at least one set to finish').count()) === 1)
-  await page.locator('label:has-text("Weight") input').fill('100')
-  await page.locator('label:has-text("Reps") input').fill('5')
+  await page.getByLabel(/^Weight/).fill('100')
+  await page.getByLabel('Reps', { exact: true }).fill('5')
   await page.getByRole('button', { name: 'Add set' }).click()
   check('a logged set pulses the Add set button', (await page.locator('.add.pulse').count()) === 1)
   await page.getByRole('button', { name: 'Increase weight by 5' }).click()

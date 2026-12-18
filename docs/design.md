@@ -31,3 +31,6 @@ Matte presets are flat, desaturated solids. To add a preset, append to `ACCENTS`
 
 ## Swipe to delete (src/components/SwipeRow.tsx)
 Anything deletable is wrapped in `SwipeRow`: swipe left to reveal a red Delete action, tap it to delete. Used for history sessions and their sets, logged sets in a workout, custom exercises, custom workouts (start screen) and builder exercises. Horizontal drags only (vertical scrolling is untouched); a nested row wins over its parent; inputs are ignored. A real Delete button is always in the DOM (focusing it reveals it) for keyboard / screen-reader access. Built-in exercises and workouts are not swipeable. Cards should use `className="sw-card sw-round"` so the red strip matches the card.
+
+## Pinned logger
+During a workout the weight/reps steppers and Add set are pinned above the tab bar (`.pinlog`, sticky inside `main`), so a set never needs scrolling. The page above holds the exercise header, suggestion, plan and logged sets.

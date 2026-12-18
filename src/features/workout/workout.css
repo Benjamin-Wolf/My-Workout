@@ -164,3 +164,21 @@
 .teach b { color: var(--text); }
 .howto-act { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .add.pulse, .pr-flash { animation: none; } }
+
+/* Pinned logger: weight, reps and Add set stay at the bottom of the screen while the page scrolls behind. */
+main:has(> .pinlog) { padding-bottom: 0; }
+.pinlog { position: sticky; bottom: 0; z-index: 4; margin: var(--s-4) calc(var(--s-4) * -1) 0; max-width: none;
+  padding: 10px var(--s-3) 12px; background: var(--bg); border-top: 1px solid var(--border-strong); }
+.pin-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.mini { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px; min-width: 0; }
+.mini > button { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: var(--surface-2); color: var(--text); }
+.mini > button:active { background: var(--border-strong); }
+.mini svg { width: 22px; height: 22px; stroke-width: 2.4; stroke-linecap: square; }
+.mini .v { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mini .v input { width: 100%; min-width: 0; padding: 0; border: 0; background: none; text-align: center; color: var(--text);
+  font-family: var(--font-mono); font-weight: 700; font-size: 24px; line-height: 1; height: 26px; letter-spacing: -0.03em; }
+.mini .v input:focus { outline: none; box-shadow: 0 2px 0 var(--accent); }
+.mini .v small { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.pinlog .add { margin: 0; height: 56px; }
+.pinlog .field-err { margin: 0 0 8px; }
+.pinlog .pr-flash { margin: 0 0 8px; padding: 8px 12px; }
