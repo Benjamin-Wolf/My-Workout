@@ -61,9 +61,17 @@ export function bestPoint(points: ProgressPoint[]): ProgressPoint | null {
  * True when `weightKg` beats everything logged before for this exercise (saved sessions plus sets
  * already in the current workout). Needs at least one earlier set, so a first-ever lift isn't a "record".
  */
-export function isPersonalBest(sessions: Session[], currentSets: { exerciseId: string; weightKg: number }[], exerciseId: string, weightKg: number): boolean {
+export function isPersonalBest(
+  sessions: Session[],
+  currentSets: { exerciseId: string; weightKg: number; reps?: number }[],
+  exerciseId: string,
+  value: number,
+  timed = false,
+): boolean {
+  // Timed exercises compare seconds (stored in `reps`); the rest compare weight.
+  const pick = (x: { weightKg: number; reps?: number }) => (timed ? (x.reps ?? 0) : x.weightKg)
   let best = -1
-  for (const s of sessions) for (const x of s.sets) if (x.exerciseId === exerciseId) best = Math.max(best, x.weightKg)
-  for (const x of currentSets) if (x.exerciseId === exerciseId) best = Math.max(best, x.weightKg)
-  return best >= 0 && weightKg > best + 1e-9
+  for (const s of sessions) for (const x of s.sets) if (x.exerciseId === exerciseId) best = Math.max(best, pick(x))
+  for (const x of currentSets) if (x.exerciseId === exerciseId) best = Math.max(best, pick(x))
+  return best >= 0 && value > best + 1e-9
 }

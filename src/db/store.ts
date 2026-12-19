@@ -8,12 +8,15 @@ export async function ensureSeeded() {
   const db = await dbPromise
   const tx = db.transaction('exercises', 'readwrite')
   for (const ex of SEED_EXERCISES) {
-    if (!(await tx.store.get(ex.id))) await tx.store.put(ex)
+    const have = await tx.store.get(ex.id)
+    if (!have) await tx.store.put(ex)
+    else if (have.builtIn && have.kind !== ex.kind) await tx.store.put({ ...have, kind: ex.kind })
   }
   await tx.done
   const ttx = db.transaction('templates', 'readwrite')
   for (const t of BUILTIN_TEMPLATES) {
-    if (!(await ttx.store.get(t.id))) await ttx.store.put(t)
+    // Built-in workouts are never edited in place (users copy them), so keep them in sync with the app.
+    await ttx.store.put(t)
   }
   await ttx.done
 }
@@ -23,8 +26,8 @@ export async function listExercises(): Promise<Exercise[]> {
   return all.sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export async function addExercise(name: string, muscleGroup: string): Promise<Exercise> {
-  const ex: Exercise = { id: `custom-${slug(name)}-${Date.now()}`, name, muscleGroup, builtIn: false }
+export async function addExercise(name: string, muscleGroup: string, kind?: 'time'): Promise<Exercise> {
+  const ex: Exercise = { id: `custom-${slug(name)}-${Date.now()}`, name, muscleGroup, builtIn: false, ...(kind ? { kind } : {}) }
   await (await dbPromise).put('exercises', ex)
   return ex
 }

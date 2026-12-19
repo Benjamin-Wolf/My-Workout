@@ -39,3 +39,6 @@ Built-in exercises have a (?) button (Workout, picker, Library, History) opening
 
 ## Feel and feedback
 Add set pulses and flags personal bests; hold-to-confirm replaces dialogs for Discard / Remove (with sets) / Delete workout; plain-language errors and disabled-button hints; tab and segmented-control glide; scroll position, current exercise and typed weight/reps survive tab switches.
+
+## Timed exercises
+Exercises with `kind: "time"` (Plank, Farmer Carry, or any custom exercise marked Timed) log seconds in the set's `reps` field: 5s steps, no weight, "longest hold" charts, suggestion = last hold + 5s. Built-in workouts are re-synced on every launch so their targets stay current.

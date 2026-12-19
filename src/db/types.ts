@@ -5,13 +5,15 @@ export interface Exercise {
   name: string
   muscleGroup: string
   builtIn: boolean
+  /** 'time' = held/timed exercise (plank): a set's `reps` field holds seconds. Absent = normal reps. */
+  kind?: 'time'
 }
 
 /** One logged set. Weight is always stored in kg; convert for display. */
 export interface SetEntry {
   exerciseId: string
   weightKg: number
-  reps: number
+  reps: number // seconds when the exercise is timed
 }
 
 export interface Session {

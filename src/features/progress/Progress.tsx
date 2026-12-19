@@ -6,6 +6,7 @@ import { listExercises, listSessions } from '../../db/store'
 import type { Exercise, Session } from '../../db/types'
 import { bestPoint, loggedExerciseIds, newRecord, progressFor } from '../../lib/progress'
 import { inRange, percentChange, type RangeKey } from '../../lib/stats'
+import { fmtSecs } from '../../lib/timed'
 import { toDisplay } from '../../units'
 import { useUnit } from '../../useUnit'
 import '../../components/micro.css'
@@ -39,7 +40,9 @@ export default function Progress() {
   )
   const points = useMemo(() => inRange(allPoints, range, now), [allPoints, range, now])
   const times = useMemo(() => points.map((p) => p.t), [points])
-  const weights = useMemo(() => points.map((p) => toDisplay(p.topWeightKg, unit)), [points, unit])
+  const timed = exercise?.kind === 'time'
+  // For timed exercises the main series is the longest hold in seconds instead of weight.
+  const weights = useMemo(() => points.map((p) => (timed ? p.bestReps : toDisplay(p.topWeightKg, unit))), [points, unit, timed])
   const reps = useMemo(() => points.map((p) => p.bestReps), [points])
 
   if (!sessions) return null
@@ -60,7 +63,7 @@ export default function Progress() {
   }
 
   const latest = allPoints[allPoints.length - 1]
-  const bestPt = bestPoint(allPoints) ?? latest
+  const bestPt = timed ? allPoints.reduce((b, p) => (p.bestReps >= b.bestReps ? p : b), allPoints[0]) : (bestPoint(allPoints) ?? latest)
   const pr = newRecord(allPoints)
   const delta = points.length >= 2 ? weights[weights.length - 1] - weights[0] : null
   const pct = delta === null ? null : percentChange(weights[0], weights[weights.length - 1])
@@ -102,21 +105,35 @@ export default function Progress() {
         <div>
           <span className="mc">Best</span>
           <b className="mn prog-big">
-            {toDisplay(bestPt.topWeightKg, unit)}
-            <span className="mu">{unit}</span>
+            {timed ? (
+              fmtSecs(bestPt.bestReps)
+            ) : (
+              <>
+                {toDisplay(bestPt.topWeightKg, unit)}
+                <span className="mu">{unit}</span>
+              </>
+            )}
           </b>
           <span className="prog-sub">
-            × {bestPt.topSetReps} · {shortDate(bestPt.t)}
+            {timed ? '' : `× ${bestPt.topSetReps} · `}
+            {shortDate(bestPt.t)}
           </span>
         </div>
         <div>
           <span className="mc">Latest</span>
           <b className="mn prog-mid">
-            {toDisplay(latest.topWeightKg, unit)}
-            <span className="mu">{unit}</span>
+            {timed ? (
+              fmtSecs(latest.bestReps)
+            ) : (
+              <>
+                {toDisplay(latest.topWeightKg, unit)}
+                <span className="mu">{unit}</span>
+              </>
+            )}
           </b>
           <span className="prog-sub">
-            × {latest.topSetReps} · {shortDate(latest.t)}
+            {timed ? '' : `× ${latest.topSetReps} · `}
+            {shortDate(latest.t)}
           </span>
         </div>
         <div className={`trend-${dir}`}>
@@ -144,13 +161,19 @@ export default function Progress() {
 
       <div className="prog-chart">
         <div className="prog-chart-head">
-          <span className="mc">Top set weight · {unit}</span>
+          <span className="mc">{timed ? 'Longest hold · seconds' : `Top set weight · ${unit}`}</span>
           <span className="prog-chart-v mn">
             {points.length} {points.length === 1 ? 'session' : 'sessions'}
           </span>
         </div>
-        <LineChart times={times} values={weights} label={`Weight (${unit})`} suffix={unit} />
+        <LineChart
+          times={times}
+          values={weights}
+          label={timed ? 'Hold (seconds)' : `Weight (${unit})`}
+          suffix={timed ? 's' : unit}
+        />
       </div>
+      {!timed && (
       <div className="prog-chart">
         <div className="prog-chart-head">
           <span className="mc">Best reps in a set</span>
@@ -158,13 +181,14 @@ export default function Progress() {
         </div>
         <LineChart variant="bars" times={times} values={reps} label="Reps" suffix="reps" height={150} />
       </div>
+      )}
       {points.length < 2 && (
         <p className="prog-note">
           One session so far ({shortDate(points[0].t)}). Log this exercise again to see a trend.
         </p>
       )}
 
-      {pr && (
+      {pr && !timed && (
         <div className="prog-pr">
           <div className="prog-pr-badge">
             <b>PR</b>

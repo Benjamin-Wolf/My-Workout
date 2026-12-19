@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import ExercisePicker from '../../components/ExercisePicker'
 import { DownIcon, UpIcon } from '../../components/Icons'
+import { isTimed } from '../../lib/timed'
 import ExerciseLink from '../../components/ExerciseDetail'
 import HoldButton from '../../components/HoldButton'
 import SwipeRow from '../../components/SwipeRow'
@@ -83,7 +84,7 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
               />
             </label>
             <label>
-              Target reps
+              {isTimed(exercises, it.exerciseId) ? 'Target seconds' : 'Target reps'}
               <input
                 inputMode="numeric"
                 value={it.targetReps}
@@ -123,7 +124,7 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
           exercises={exercises}
           onClose={() => setPicking(false)}
           onPick={(e) => {
-            setItems((l) => [...l, { exerciseId: e.id, targetSets: 3, targetReps: 10 }])
+            setItems((l) => [...l, { exerciseId: e.id, targetSets: 3, targetReps: e.kind === 'time' ? 30 : 10 }])
             setPicking(false)
           }}
         />

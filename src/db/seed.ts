@@ -10,8 +10,17 @@ const groups: Record<string, string[]> = {
   Core: ['Plank', 'Hanging Leg Raise', 'Cable Crunch', 'Ab Wheel Rollout'],
 }
 
+/** Built-in exercises measured in seconds rather than reps. */
+const TIMED = new Set(['Plank', 'Farmer Carry'])
+
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 export const SEED_EXERCISES: Exercise[] = Object.entries(groups).flatMap(([muscleGroup, names]) =>
-  names.map((name) => ({ id: `builtin-${slug(name)}`, name, muscleGroup, builtIn: true })),
+  names.map((name) => ({
+    id: `builtin-${slug(name)}`,
+    name,
+    muscleGroup,
+    builtIn: true,
+    ...(TIMED.has(name) ? { kind: 'time' as const } : {}),
+  })),
 )

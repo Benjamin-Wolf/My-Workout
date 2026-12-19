@@ -39,3 +39,7 @@ h2.lib-h { margin: var(--s-5) 0 var(--s-2); padding: 0; color: var(--text-2); le
 @media (prefers-reduced-motion: reduce) { .lib-seg button, .lib-groups button, .lib-add-btn { transition: none; } }
 
 .lib-item .lib-item-name { flex: 1; min-width: 0; }
+
+.lib-timed { display: flex; align-items: center; gap: var(--s-3); min-height: 44px; margin: var(--s-2) 0; color: var(--text); }
+.lib-timed input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.lib-timed small { display: block; color: var(--muted); font-size: 12px; }

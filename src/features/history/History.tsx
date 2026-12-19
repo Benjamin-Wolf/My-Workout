@@ -17,6 +17,7 @@ import {
   shareOfMax,
   topSetOf,
 } from '../../lib/stats'
+import { fmtSecs, isTimed } from '../../lib/timed'
 import { toDisplay, toKg } from '../../units'
 import { useUnit } from '../../useUnit'
 import '../../components/micro.css'
@@ -62,9 +63,10 @@ export default function History() {
   }
 
   const saveEdit = (s: Session, i: number) => {
-    const w = parseFloat(weight)
+    const timedSet = isTimed(exercises, s.sets[i].exerciseId)
+    const w = timedSet ? 0 : parseFloat(weight)
     const r = parseInt(reps, 10)
-    if (!(w >= 0) || !(r > 0)) return setEditErr(!(w >= 0) ? 'Enter a weight (0 for bodyweight).' : 'Enter at least 1 rep.')
+    if (!(w >= 0) || !(r > 0)) return setEditErr(!(w >= 0) ? 'Enter a weight (0 for bodyweight).' : timedSet ? 'Enter how many seconds.' : 'Enter at least 1 rep.')
     setEditErr('')
     persist(updateSet(s, i, toKg(w, unit), r))
   }
@@ -154,7 +156,7 @@ export default function History() {
                       <span className="sess-top">
                         Top{' '}
                         <b>
-                          <ExerciseLink exerciseId={top.exerciseId} name={nameOf(top.exerciseId)} /> {toDisplay(top.weightKg, unit)} × {top.reps}
+                          <ExerciseLink exerciseId={top.exerciseId} name={nameOf(top.exerciseId)} /> {isTimed(exercises, top.exerciseId) ? fmtSecs(top.reps) : `${toDisplay(top.weightKg, unit)} × ${top.reps}`}
                         </b>
                       </span>
                     )}
@@ -211,12 +213,14 @@ export default function History() {
                                   return (
                                     <div key={i} className="edit-card">
                                       <div className="inputs">
+                                        {!isTimed(exercises, exId) && (
+                                          <label>
+                                            <span className="mc">Weight ({unit})</span>
+                                            <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+                                          </label>
+                                        )}
                                         <label>
-                                          <span className="mc">Weight ({unit})</span>
-                                          <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
-                                        </label>
-                                        <label>
-                                          <span className="mc">Reps</span>
+                                          <span className="mc">{isTimed(exercises, exId) ? 'Seconds' : 'Reps'}</span>
                                           <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value)} />
                                         </label>
                                       </div>
@@ -249,10 +253,16 @@ export default function History() {
                                   <div className={`hset${top === x ? ' pk' : ''}`}>
                                     <span className="hset-n">{n}</span>
                                     <span className="hset-line mn">
-                                      {toDisplay(x.weightKg, unit)} {unit} <em>×</em> {x.reps}
+                                      {isTimed(exercises, x.exerciseId) ? (
+                                        fmtSecs(x.reps)
+                                      ) : (
+                                        <>
+                                          {toDisplay(x.weightKg, unit)} {unit} <em>×</em> {x.reps}
+                                        </>
+                                      )}
                                     </span>
                                     {top === x && <span className="hset-top-badge">Top</span>}
-                                    <span className="hset-vol mn">{full(x.weightKg * x.reps)}</span>
+                                    <span className="hset-vol mn">{isTimed(exercises, x.exerciseId) ? '' : full(x.weightKg * x.reps)}</span>
                                     <button className="icon" aria-label={`Edit set ${n}`} onClick={() => startEdit(s, i)}>
                                       <PencilIcon />
                                     </button>

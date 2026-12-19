@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { listSessions } from '../db/store'
+import { listExercises, listSessions } from '../db/store'
 import type { Session } from '../db/types'
 import { bestPoint, progressFor } from '../lib/progress'
+import { fmtSecs } from '../lib/timed'
 import { toDisplay } from '../units'
 import { useUnit } from '../useUnit'
 import LineChart from './LineChart'
@@ -14,9 +15,11 @@ const fmtDate = (t: number, long = false) =>
 function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: string; onClose: () => void }) {
   const { unit } = useUnit()
   const [sessions, setSessions] = useState<Session[] | null>(null)
+  const [timed, setTimed] = useState(false)
   useEffect(() => {
     listSessions().then(setSessions)
-  }, [])
+    listExercises().then((l) => setTimed(l.find((e) => e.id === exerciseId)?.kind === 'time'))
+  }, [exerciseId])
 
   const stats = useMemo(() => {
     const mine = (sessions ?? []).filter((s) => s.sets.some((x) => x.exerciseId === exerciseId))
@@ -27,7 +30,8 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
       points,
       best: bestPoint(points),
       setCount: sets.length,
-      repCount: sets.reduce((n, x) => n + x.reps, 0),
+      repCount: sets.reduce((n, x) => n + x.reps, 0), // seconds for timed exercises
+      bestSecs: Math.max(0, ...points.map((p) => p.bestReps)),
       volumeKg: sets.reduce((n, x) => n + x.weightKg * x.reps, 0),
     }
   }, [sessions, exerciseId])
@@ -54,10 +58,16 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
           <>
             <div className="xd-grid">
               <div>
-                <span className="mc">Best set</span>
+                <span className="mc">{timed ? 'Longest hold' : 'Best set'}</span>
                 <b className="mn">
-                  {toDisplay(stats.best.topWeightKg, unit)}
-                  <span className="mu">{unit}</span> × {stats.best.topSetReps}
+                  {timed ? (
+                    fmtSecs(stats.bestSecs)
+                  ) : (
+                    <>
+                      {toDisplay(stats.best.topWeightKg, unit)}
+                      <span className="mu">{unit}</span> × {stats.best.topSetReps}
+                    </>
+                  )}
                 </b>
                 <span className="xd-sub">{fmtDate(stats.best.t)}</span>
               </div>
@@ -69,25 +79,39 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
               <div>
                 <span className="mc">Total sets</span>
                 <b className="mn">{stats.setCount}</b>
-                <span className="xd-sub">{stats.repCount} reps</span>
+                <span className="xd-sub">{timed ? `${fmtSecs(stats.repCount)} held` : `${stats.repCount} reps`}</span>
               </div>
               <div>
-                <span className="mc">Total lifted</span>
+                <span className="mc">{timed ? 'Total time' : 'Total lifted'}</span>
                 <b className="mn">
-                  {compact(stats.volumeKg)}
-                  <span className="mu">{unit}</span>
+                  {timed ? (
+                    fmtSecs(stats.repCount)
+                  ) : (
+                    <>
+                      {compact(stats.volumeKg)}
+                      <span className="mu">{unit}</span>
+                    </>
+                  )}
                 </b>
-                <span className="xd-sub">weight × reps</span>
+                <span className="xd-sub">{timed ? 'all sessions' : 'weight × reps'}</span>
               </div>
             </div>
             <div className="xd-chart">
-              <span className="mc">Top set weight · {unit}</span>
-              <LineChart times={times} values={stats.points.map((p) => toDisplay(p.topWeightKg, unit))} label={`Weight (${unit})`} suffix={unit} height={170} />
+              <span className="mc">{timed ? 'Longest hold · seconds' : `Top set weight · ${unit}`}</span>
+              <LineChart
+                times={times}
+                values={stats.points.map((p) => (timed ? p.bestReps : toDisplay(p.topWeightKg, unit)))}
+                label={timed ? 'Hold (seconds)' : `Weight (${unit})`}
+                suffix={timed ? 's' : unit}
+                height={170}
+              />
             </div>
-            <div className="xd-chart">
-              <span className="mc">Best reps in a set</span>
-              <LineChart variant="bars" times={times} values={stats.points.map((p) => p.bestReps)} label="Reps" suffix="reps" height={130} />
-            </div>
+            {!timed && (
+              <div className="xd-chart">
+                <span className="mc">Best reps in a set</span>
+                <LineChart variant="bars" times={times} values={stats.points.map((p) => p.bestReps)} label="Reps" suffix="reps" height={130} />
+              </div>
+            )}
             <h2 className="xd-h">All sessions</h2>
             {stats.mine.map((s) => {
               const sets = s.sets.filter((x) => x.exerciseId === exerciseId)
@@ -97,7 +121,7 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
                   <div className="xd-sets">
                     {sets.map((x, i) => (
                       <span key={i} className="mn">
-                        {toDisplay(x.weightKg, unit)} × {x.reps}
+                        {timed ? fmtSecs(x.reps) : `${toDisplay(x.weightKg, unit)} × ${x.reps}`}
                       </span>
                     ))}
                   </div>

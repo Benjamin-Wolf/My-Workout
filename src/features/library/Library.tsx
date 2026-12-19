@@ -19,6 +19,7 @@ export default function Library() {
   const [query, setQuery] = useState('')
   const [name, setName] = useState('')
   const [group, setGroup] = useState('Other')
+  const [timed, setTimed] = useState(false)
 
   const refresh = () => listExercises().then(setExercises)
   useEffect(() => {
@@ -29,7 +30,8 @@ export default function Library() {
   const add = async () => {
     if (!name.trim()) return setNameErr('Give the exercise a name first.')
     setNameErr('')
-    await addExercise(name.trim(), group)
+    await addExercise(name.trim(), group, timed ? 'time' : undefined)
+    setTimed(false)
     setName('')
     refresh()
   }
@@ -82,6 +84,12 @@ export default function Library() {
             {nameErr}
           </p>
         )}
+        <label className="lib-timed">
+          <input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} />
+          <span>
+            Timed exercise <small>(log seconds instead of reps, like a plank)</small>
+          </span>
+        </label>
         <div className="lib-groups" role="group" aria-label="Muscle group">
           {GROUPS.map((g) => (
             <button key={g} className={g === group ? 'on' : ''} aria-pressed={g === group} onClick={() => setGroup(g)}>
@@ -117,6 +125,7 @@ export default function Library() {
                     <ExerciseLink exerciseId={e.id} name={e.name} />
                   </span>
                   <InfoButton exerciseId={e.id} name={e.name} />
+                  {e.kind === 'time' && <span className="lib-custom">Timed</span>}
                   {e.builtIn ? null : <span className="lib-custom">Custom</span>}
                 </div>
               )

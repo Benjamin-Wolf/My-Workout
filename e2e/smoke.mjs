@@ -168,6 +168,18 @@ try {
   check('switching tabs keeps your scroll position', (await page.evaluate(() => document.querySelector('main').scrollTop)) > 300)
   await page.evaluate(() => { document.querySelector('main').scrollTop = 0 })
 
+  // --- Timed exercise (plank logs seconds, not reps)
+  await nav('Workout')
+  await page.getByText('Start empty workout').click()
+  await page.getByPlaceholder('Search exercises').fill('Plank')
+  await page.locator('.sheet .pick').filter({ has: page.getByText('Plank', { exact: true }) }).click()
+  check('timed exercise shows seconds, not reps or weight', (await page.getByLabel('Seconds', { exact: true }).count()) === 1 && (await page.getByLabel(/^Weight/).count()) === 0)
+  await page.getByLabel('Seconds', { exact: true }).fill('45')
+  await page.getByRole('button', { name: 'Add set' }).click()
+  check('a timed set is logged in seconds', (await page.locator('.log-row').filter({ hasText: /45\s*sec/ }).count()) === 1)
+  await page.getByRole('button', { name: 'Finish workout' }).click()
+  await page.getByText('Start empty workout').waitFor()
+
   // --- Template start
   await nav('Workout')
   await page.getByRole('button', { name: 'View Push workout' }).click()
@@ -276,7 +288,7 @@ try {
   const backup = JSON.parse(readFileSync(path, 'utf8'))
   await page.getByText(/Last backup:/).waitFor()
   check('export records last backup date', true)
-  check('export contains sessions + custom exercise', backup.sessions.length === 2 && backup.exercises.some((e) => e.name === 'Zercher Squat'))
+  check('export contains sessions + custom exercise', backup.sessions.length === 3 && backup.exercises.some((e) => e.name === 'Zercher Squat'))
 
   // import into a fresh browser context (empty DB)
   const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } })
@@ -284,15 +296,15 @@ try {
   await p2.goto(url)
   await p2.locator('nav button', { hasText: 'Library' }).click()
   await p2.locator('input[type=file]').setInputFiles(path)
-  await p2.getByText(/Imported 2 sessions/).waitFor()
+  await p2.getByText(/Imported 3 sessions/).waitFor()
   await p2.reload()
   await p2.locator('nav button', { hasText: 'History' }).click()
   await p2.getByText(/sets? ·/).first().waitFor()
-  check('import restores sessions in a fresh profile', (await p2.getByText(/sets? ·/).count()) === 2)
+  check('import restores sessions in a fresh profile', (await p2.getByText(/sets? ·/).count()) === 3)
   await swipeLeft(p2, p2.locator('.sess-head').first())
   await p2.getByRole('button', { name: /Delete session/ }).first().click()
   await p2.waitForTimeout(400)
-  check('swipe-to-delete removes a history session', (await p2.getByText(/sets? ·/).count()) === 1)
+  check('swipe-to-delete removes a history session', (await p2.getByText(/sets? ·/).count()) === 2)
 
   // bad file rejected
   await p2.locator('nav button', { hasText: 'Library' }).click()

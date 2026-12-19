@@ -35,8 +35,15 @@ export function lastSetsFrom(sessions: Session[], exerciseId: string): SetEntry[
  *  - Bodyweight (0 weight): no load change; aim for one more rep than the weakest set.
  * Increment is 5 lb or 2.5 kg, applied in the user's display unit.
  */
-export function suggest(lastSets: SetEntry[], unit: Unit, targetReps?: number): Suggestion | null {
+export function suggest(lastSets: SetEntry[], unit: Unit, targetReps?: number, timed = false): Suggestion | null {
   if (!lastSets.length) return null
+  if (timed) {
+    // Timed holds (plank): the shortest hold last time, plus 5 seconds; never below the target.
+    const top = Math.max(...lastSets.map((s) => s.weightKg))
+    const minSecs = Math.min(...lastSets.filter((s) => Math.abs(s.weightKg - top) < 0.01).map((s) => s.reps))
+    const secs = targetReps && minSecs < targetReps ? targetReps : minSecs + 5
+    return { weightKg: top, reps: secs, progress: true, reason: `Last time ${minSecs}s: hold 5s longer` }
+  }
   const top = Math.max(...lastSets.map((s) => s.weightKg))
   const work = lastSets.filter((s) => Math.abs(s.weightKg - top) < 0.01)
   const minReps = Math.min(...work.map((s) => s.reps))

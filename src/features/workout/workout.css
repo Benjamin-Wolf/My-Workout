@@ -182,3 +182,5 @@ main:has(> .pinlog) { padding-bottom: 0; }
 .pinlog .add { margin: 0; height: 56px; }
 .pinlog .field-err { margin: 0 0 8px; }
 .pinlog .pr-flash { margin: 0 0 8px; padding: 8px 12px; }
+
+.pin-row.one { grid-template-columns: 1fr; }
