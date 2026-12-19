@@ -48,28 +48,34 @@ export default function RestSettings() {
         </button>
       </div>
       {sound && (
-        <div className="rs-modes" role="group" aria-label="Beep style">
-          <button
-            className={mode === 'mix' ? 'on' : ''}
-            aria-pressed={mode === 'mix'}
-            onClick={() => {
-              setMode('mix')
-              setBeepMode('mix')
-            }}
-          >
-            Play with music
-          </button>
-          <button
-            className={mode === 'quiet' ? 'on' : ''}
-            aria-pressed={mode === 'quiet'}
-            onClick={() => {
-              setMode('quiet')
-              setBeepMode('quiet')
-            }}
-          >
-            Follow silent switch
-          </button>
-        </div>
+        <>
+          <div className="rs-modes" role="group" aria-label="Beep style">
+            {(
+              [
+                ['pause', 'Pause music'],
+                ['mix', 'Over music'],
+                ['quiet', 'Silent switch'],
+              ] as [BeepMode, string][]
+            ).map(([m, label]) => (
+              <button
+                key={m}
+                className={mode === m ? 'on' : ''}
+                aria-pressed={mode === m}
+                onClick={() => {
+                  setMode(m)
+                  setBeepMode(m)
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="rs-note">
+            {mode === 'pause' && 'Your music pauses for the beep, then carries on.'}
+            {mode === 'mix' && 'The beep plays on top of your music without pausing it. It can be hard to hear.'}
+            {mode === 'quiet' && 'Plays through your phone speaker but stays silent when the ring/silent switch is on.'}
+          </p>
+        </>
       )}
       {canVibrate() && (
         <div className="rs-row">

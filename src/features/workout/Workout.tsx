@@ -13,7 +13,7 @@ import { lastSetsFrom, suggest } from '../../lib/suggest'
 import { toDisplay, toKg } from '../../units'
 import { useUnit } from '../../useUnit'
 import { backupNudge, readLastBackup } from '../../backup/nudge'
-import { getRestSeconds, loadRestEndsAt, saveRestEndsAt } from '../../lib/rest'
+import { extendRest, getRestSeconds, loadRestEndsAt, saveRestEndsAt } from '../../lib/rest'
 import { primeAlert } from '../../lib/restAlert'
 import { useWakeLock } from '../../lib/useWakeLock'
 import SwipeRow from '../../components/SwipeRow'
@@ -504,7 +504,7 @@ export default function Workout() {
         caption={caption}
         title={exerciseId ? <ExerciseLink exerciseId={exerciseId} name={nameOf(exerciseId)} /> : wkName}
         endsAt={restEndsAt}
-        onAdjust={(s) => setRestEndsAt((t) => (t === null ? t : t + s * 1000))}
+        onAdjust={(s) => setRestEndsAt((t) => (t === null ? t : extendRest(t, Date.now(), s)))}
         onDismiss={() => setRestEndsAt(null)}
       />
 

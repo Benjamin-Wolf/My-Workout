@@ -14,3 +14,6 @@
 .rs-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .rs-modes button { min-height: 44px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: none; color: var(--text-2); font-weight: 700; font-size: 13px; }
 .rs-modes button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.rs-modes { grid-template-columns: repeat(3, 1fr); }
+.rs-modes button { font-size: 12px; padding: 0 4px; }
+.rs-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }

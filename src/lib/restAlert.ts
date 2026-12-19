@@ -16,7 +16,7 @@ function beepUrl(): string {
   for (let i = 0; i < n; i++) {
     const k = i % (beep + gap)
     const env = k < beep ? Math.min(1, k / 200, (beep - k) / 400) : 0
-    v.setInt16(44 + i * 2, Math.sin((2 * Math.PI * 988 * k) / rate) * env * 0.7 * 32767, true)
+    v.setInt16(44 + i * 2, Math.sin((2 * Math.PI * (k < beep && Math.floor(i / (beep + gap)) % 2 ? 1319 : 988) * k) / rate) * env * 1.0 * 32767, true)
   }
   return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))
 }
@@ -29,7 +29,7 @@ const el = () => (audio ??= new Audio(beepUrl()))
  * "short sound": music keeps playing / is ducked and carries on afterwards instead of being stopped.
  */
 type AudioSessionNav = Navigator & { audioSession?: { type: string } }
-const setSession = (type: 'transient' | 'auto') => {
+const setSession = (type: 'transient' | 'transient-solo' | 'auto') => {
   const s = (navigator as AudioSessionNav).audioSession
   if (s) {
     try {
@@ -40,6 +40,9 @@ const setSession = (type: 'transient' | 'auto') => {
   }
 }
 
+/** 'transient-solo' pauses other audio and lets it resume afterwards; 'transient' just mixes in. */
+const sessionFor = () => (getBeepMode() === 'mix' ? 'transient' : 'transient-solo')
+
 let ctx: AudioContext | null = null
 
 /** Call from a tap (e.g. Add set): iOS only lets audio play later if it was started by a user gesture. */
@@ -49,7 +52,7 @@ export function primeAlert() {
     void ctx.resume()
     return
   }
-  setSession('transient')
+  setSession(sessionFor())
   const a = el()
   a.muted = true
   a.play()
@@ -88,7 +91,7 @@ export function playAlert(force = false) {
   if (force || getRestSound()) {
     if (getBeepMode() === 'quiet') playWebAudio()
     else {
-      setSession('transient')
+      setSession(sessionFor())
       const a = el()
       a.muted = false
       a.currentTime = 0

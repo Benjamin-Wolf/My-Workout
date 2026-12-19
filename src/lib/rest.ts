@@ -4,6 +4,9 @@ export const REST_STEP_SECONDS = 15
 /** Whole seconds left until `endsAt` (never negative). */
 export const remainingSeconds = (endsAt: number, now: number) => Math.max(0, Math.ceil((endsAt - now) / 1000))
 
+/** New end time after +/- seconds. A timer that already hit zero restarts from now, not from the moment it ended. */
+export const extendRest = (endsAt: number, now: number, deltaSeconds: number) => Math.max(endsAt, now) + deltaSeconds * 1000
+
 /** 75 -> "1:15" */
 export const formatClock = (seconds: number) => {
   const s = Math.max(0, Math.floor(seconds))
@@ -27,9 +30,15 @@ export const setRestSound = (on: boolean) => localStorage.setItem(SOUND_KEY, on 
 export const getRestVibrate = () => localStorage.getItem(VIBRATE_KEY) !== 'off'
 export const setRestVibrate = (on: boolean) => localStorage.setItem(VIBRATE_KEY, on ? 'on' : 'off')
 
-/** 'mix' = soft beep that plays alongside your music; 'quiet' = Web Audio beep that follows the silent switch. */
-export type BeepMode = 'mix' | 'quiet'
-export const getBeepMode = (): BeepMode => (localStorage.getItem('rest-beep-mode') === 'quiet' ? 'quiet' : 'mix')
+/**
+ * 'pause' = music pauses for the beep, then resumes; 'mix' = beep plays on top of music;
+ * 'quiet' = Web Audio beep that follows the silent switch.
+ */
+export type BeepMode = 'pause' | 'mix' | 'quiet'
+export const getBeepMode = (): BeepMode => {
+  const m = localStorage.getItem('rest-beep-mode')
+  return m === 'mix' || m === 'quiet' ? m : 'pause'
+}
 export const setBeepMode = (m: BeepMode) => localStorage.setItem('rest-beep-mode', m)
 
 /** The running rest timer survives tab switches and reloads; a timer that ended long ago is dropped. */
