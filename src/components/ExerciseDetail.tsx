@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { listExercises, listSessions } from '../db/store'
 import type { Session } from '../db/types'
 import { bestPoint, progressFor } from '../lib/progress'
-import { fmtSecs } from '../lib/timed'
+import { fmtSecs, fmtSet, holdVariants } from '../lib/timed'
+import HoldVariants from './HoldVariants'
 import { toDisplay } from '../units'
 import { useUnit } from '../useUnit'
 import LineChart from './LineChart'
@@ -16,6 +17,7 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
   const { unit } = useUnit()
   const [sessions, setSessions] = useState<Session[] | null>(null)
   const [timed, setTimed] = useState(false)
+  const [variantKg, setVariantKg] = useState<number | null>(null)
   useEffect(() => {
     listSessions().then(setSessions)
     listExercises().then((l) => setTimed(l.find((e) => e.id === exerciseId)?.kind === 'time'))
@@ -23,7 +25,8 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
 
   const stats = useMemo(() => {
     const mine = (sessions ?? []).filter((s) => s.sets.some((x) => x.exerciseId === exerciseId))
-    const points = progressFor(sessions ?? [], exerciseId)
+    const vkg = timed ? (variantKg ?? holdVariants(sessions ?? [], exerciseId).latestKg) : undefined
+    const points = progressFor(sessions ?? [], exerciseId, vkg)
     const sets = mine.flatMap((s) => s.sets.filter((x) => x.exerciseId === exerciseId))
     return {
       mine, // newest first
@@ -34,7 +37,8 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
       bestSecs: Math.max(0, ...points.map((p) => p.bestReps)),
       volumeKg: sets.reduce((n, x) => n + x.weightKg * x.reps, 0),
     }
-  }, [sessions, exerciseId])
+  }, [sessions, exerciseId, timed, variantKg])
+  const variants = useMemo(() => (timed ? holdVariants(sessions ?? [], exerciseId) : { kgs: [], latestKg: 0 }), [sessions, exerciseId, timed])
 
   const times = stats.points.map((p) => p.t)
   const compact = (kg: number) => Math.round(toDisplay(kg, unit)).toLocaleString('en-US')
@@ -56,6 +60,7 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
         )}
         {stats.best && (
           <>
+            {timed && <HoldVariants kgs={variants.kgs} value={variantKg ?? variants.latestKg} unit={unit} onChange={setVariantKg} />}
             <div className="xd-grid">
               <div>
                 <span className="mc">{timed ? 'Longest hold' : 'Best set'}</span>
@@ -121,7 +126,7 @@ function Detail({ exerciseId, name, onClose }: { exerciseId: string; name: strin
                   <div className="xd-sets">
                     {sets.map((x, i) => (
                       <span key={i} className="mn">
-                        {timed ? fmtSecs(x.reps) : `${toDisplay(x.weightKg, unit)} × ${x.reps}`}
+                        {timed ? fmtSet(toDisplay(x.weightKg, unit), unit, x.reps, true) : `${toDisplay(x.weightKg, unit)} × ${x.reps}`}
                       </span>
                     ))}
                   </div>

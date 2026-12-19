@@ -27,6 +27,11 @@ export const setRestSound = (on: boolean) => localStorage.setItem(SOUND_KEY, on 
 export const getRestVibrate = () => localStorage.getItem(VIBRATE_KEY) !== 'off'
 export const setRestVibrate = (on: boolean) => localStorage.setItem(VIBRATE_KEY, on ? 'on' : 'off')
 
+/** 'mix' = soft beep that plays alongside your music; 'quiet' = Web Audio beep that follows the silent switch. */
+export type BeepMode = 'mix' | 'quiet'
+export const getBeepMode = (): BeepMode => (localStorage.getItem('rest-beep-mode') === 'quiet' ? 'quiet' : 'mix')
+export const setBeepMode = (m: BeepMode) => localStorage.setItem('rest-beep-mode', m)
+
 /** The running rest timer survives tab switches and reloads; a timer that ended long ago is dropped. */
 export const loadRestEndsAt = (now = Date.now()): number | null => {
   const n = Number(localStorage.getItem(ENDS_KEY))

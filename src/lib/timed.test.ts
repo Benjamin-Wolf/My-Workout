@@ -23,5 +23,20 @@ describe('timed exercises', () => {
     const sess = [{ id: 'a', startedAt: 1, sets: [{ exerciseId: 'p', weightKg: 0, reps: 40 }] }]
     expect(isPersonalBest(sess, [], 'p', 50, true)).toBe(true)
     expect(isPersonalBest(sess, [], 'p', 40, true)).toBe(false)
+    // a weighted hold is compared only with holds at the same weight
+    expect(isPersonalBest(sess, [], 'p', 20, true, 5)).toBe(false)
+  })
+})
+
+import { holdVariants } from './timed'
+describe('holdVariants', () => {
+  it('lists distinct added weights and the latest one', () => {
+    const s = [
+      { id: 'a', startedAt: 1, sets: [{ exerciseId: 'p', weightKg: 0, reps: 60 }] },
+      { id: 'b', startedAt: 2, sets: [{ exerciseId: 'p', weightKg: 4.54, reps: 30 }, { exerciseId: 'p', weightKg: 0, reps: 50 }] },
+    ]
+    const v = holdVariants(s, 'p')
+    expect(v.kgs).toEqual([0, 4.54])
+    expect(v.latestKg).toBe(0)
   })
 })

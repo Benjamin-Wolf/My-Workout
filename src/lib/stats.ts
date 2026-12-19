@@ -1,8 +1,9 @@
 import type { Session } from '../db/types'
 
 /** Total volume (sum of weight x reps) of a session, in kg. Display-only. */
-export function sessionVolumeKg(s: Session): number {
-  return s.sets.reduce((sum, x) => sum + x.weightKg * x.reps, 0)
+export function sessionVolumeKg(s: Session, timed?: (exerciseId: string) => boolean): number {
+  // Timed sets store seconds in `reps`, so weight x reps is meaningless for them.
+  return s.sets.reduce((sum, x) => sum + (timed?.(x.exerciseId) ? 0 : x.weightKg * x.reps), 0)
 }
 
 /** Session length in whole minutes, or null when it was never finished / looks invalid. */
@@ -13,9 +14,12 @@ export function sessionMinutes(s: Session): number | null {
 }
 
 /** The heaviest set of a session (most reps on ties), or null when empty. */
-export function topSetOf(s: Session) {
+export function topSetOf(s: Session, timed?: (exerciseId: string) => boolean) {
   let top: Session['sets'][number] | null = null
-  for (const x of s.sets) {
+  // Prefer rep-based sets; a session of only holds falls back to its longest hold.
+  const pool = s.sets.filter((x) => !timed?.(x.exerciseId))
+  const sets = pool.length ? pool : s.sets
+  for (const x of sets) {
     if (!top || x.weightKg > top.weightKg || (x.weightKg === top.weightKg && x.reps > top.reps)) top = x
   }
   return top

@@ -11,3 +11,6 @@
 .rs-sw.on i { transform: translateX(20px); background: var(--on-accent); }
 .rs-test { min-height: 44px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .rs-sw i { transition: none; } }
+.rs-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rs-modes button { min-height: 44px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: none; color: var(--text-2); font-weight: 700; font-size: 13px; }
+.rs-modes button.on { background: var(--text); color: var(--bg); border-color: var(--text); }

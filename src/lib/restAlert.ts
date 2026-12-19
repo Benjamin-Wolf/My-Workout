@@ -1,4 +1,4 @@
-import { getRestSound, getRestVibrate } from './rest'
+import { getBeepMode, getRestSound, getRestVibrate } from './rest'
 
 /** A short three-beep WAV, generated once. Played through an <audio> element (not WebAudio) so it is less likely to be muted on iPhone. */
 function beepUrl(): string {
@@ -24,8 +24,32 @@ function beepUrl(): string {
 let audio: HTMLAudioElement | null = null
 const el = () => (audio ??= new Audio(beepUrl()))
 
+/**
+ * iOS lets a page choose how its audio treats other apps' audio (Safari 16.4+). 'transient' means
+ * "short sound": music keeps playing / is ducked and carries on afterwards instead of being stopped.
+ */
+type AudioSessionNav = Navigator & { audioSession?: { type: string } }
+const setSession = (type: 'transient' | 'auto') => {
+  const s = (navigator as AudioSessionNav).audioSession
+  if (s) {
+    try {
+      s.type = type
+    } catch {
+      /* unsupported value: ignore */
+    }
+  }
+}
+
+let ctx: AudioContext | null = null
+
 /** Call from a tap (e.g. Add set): iOS only lets audio play later if it was started by a user gesture. */
 export function primeAlert() {
+  if (getBeepMode() === 'quiet') {
+    ctx ??= new AudioContext()
+    void ctx.resume()
+    return
+  }
+  setSession('transient')
   const a = el()
   a.muted = true
   a.play()
@@ -41,13 +65,36 @@ export function primeAlert() {
 
 export const canVibrate = () => typeof navigator !== 'undefined' && 'vibrate' in navigator
 
+function playWebAudio() {
+  ctx ??= new AudioContext()
+  void ctx.resume()
+  const t0 = ctx.currentTime
+  for (let i = 0; i < 3; i++) {
+    const o = ctx.createOscillator()
+    const g = ctx.createGain()
+    o.frequency.value = 988
+    o.connect(g).connect(ctx.destination)
+    const s = t0 + i * 0.24
+    g.gain.setValueAtTime(0, s)
+    g.gain.linearRampToValueAtTime(0.5, s + 0.01)
+    g.gain.linearRampToValueAtTime(0, s + 0.14)
+    o.start(s)
+    o.stop(s + 0.16)
+  }
+}
+
 /** Sound and/or vibration, per the user's settings. */
 export function playAlert(force = false) {
-  if ((force || getRestSound())) {
-    const a = el()
-    a.muted = false
-    a.currentTime = 0
-    a.play().catch(() => {})
+  if (force || getRestSound()) {
+    if (getBeepMode() === 'quiet') playWebAudio()
+    else {
+      setSession('transient')
+      const a = el()
+      a.muted = false
+      a.currentTime = 0
+      a.onended = () => setSession('auto')
+      a.play().catch(() => {})
+    }
   }
   if ((force || getRestVibrate()) && canVibrate()) navigator.vibrate([200, 100, 200, 100, 200])
 }

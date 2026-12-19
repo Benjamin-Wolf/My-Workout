@@ -3,7 +3,7 @@ import InfoButton from '../../components/ExerciseInfo'
 import ExerciseLink from '../../components/ExerciseDetail'
 import HoldButton from '../../components/HoldButton'
 import { isPersonalBest } from '../../lib/progress'
-import { fmtSecs, isTimed } from '../../lib/timed'
+import { fmtSecs, fmtSet, isTimed } from '../../lib/timed'
 import ExercisePicker from '../../components/ExercisePicker'
 import { MinusIcon, PencilIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
 import { deleteTemplate, listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
@@ -82,6 +82,9 @@ export default function Workout() {
   const [weight, setWeight] = useState(entry0.weight)
   const [reps, setReps] = useState(entry0.reps)
   const [pulse, setPulse] = useState(false)
+  // Stopwatch for timed exercises: the start time is saved so it keeps running across tab switches.
+  const [swStart, setSwStart] = useState<number | null>(() => Number(localStorage.getItem('stopwatch-start')) || null)
+  const [swNow, setSwNow] = useState(() => Date.now())
   const [prFlash, setPrFlash] = useState('')
   const [entryErr, setEntryErr] = useState('')
   const [editErr, setEditErr] = useState('')
@@ -114,6 +117,21 @@ export default function Workout() {
     else localStorage.removeItem(DRAFT_KEY)
   }, [draft])
   useEffect(() => saveRestEndsAt(restEndsAt), [restEndsAt])
+  useEffect(() => {
+    if (swStart === null) localStorage.removeItem('stopwatch-start')
+    else localStorage.setItem('stopwatch-start', String(swStart))
+  }, [swStart])
+  useEffect(() => {
+    if (swStart === null) return
+    const id = setInterval(() => setSwNow(Date.now()), 250)
+    return () => clearInterval(id)
+  }, [swStart])
+  // Switching exercise (or finishing) ends a running stopwatch.
+  const prevEx = useRef(exerciseId)
+  useEffect(() => {
+    if (prevEx.current !== exerciseId) setSwStart(null)
+    prevEx.current = exerciseId
+  }, [exerciseId])
   useEffect(() => {
     if (draft) localStorage.setItem(ENTRY_KEY, JSON.stringify({ exerciseId, weight, reps }))
     else localStorage.removeItem(ENTRY_KEY)
@@ -176,15 +194,15 @@ export default function Workout() {
 
   const addSet = () => {
     const timed = timedOf(exerciseId)
-    const w = timed ? 0 : parseFloat(weight)
+    const w = timed && weight.trim() === '' ? 0 : parseFloat(weight) // timed holds: blank weight = bodyweight
     const r = parseInt(reps, 10)
     if (!exerciseId) return
     if (!(w >= 0)) return setEntryErr('Enter a weight first (use 0 for bodyweight).')
     if (!(r > 0)) return setEntryErr(timed ? 'Enter how many seconds you held.' : 'Enter at least 1 rep.')
     setEntryErr('')
     const set: SetEntry = { exerciseId, weightKg: toKg(w, unit), reps: r }
-    if (isPersonalBest(sessions, draft?.sets ?? [], exerciseId, timed ? r : set.weightKg, timed)) {
-      setPrFlash(timed ? fmtSecs(r) : `${toDisplay(set.weightKg, unit)} ${unit} × ${r}`)
+    if (isPersonalBest(sessions, draft?.sets ?? [], exerciseId, timed ? r : set.weightKg, timed, set.weightKg)) {
+      setPrFlash(fmtSet(toDisplay(set.weightKg, unit), unit, r, timed))
       setTimeout(() => setPrFlash(''), 3000)
     }
     setPulse(true)
@@ -243,10 +261,11 @@ export default function Workout() {
     const r = parseInt(eReps, 10)
     if (editIdx === null) return
     const timedSet = timedOf(draft?.sets[editIdx]?.exerciseId ?? '')
-    if (!timedSet && !(w >= 0)) return setEditErr('Enter a weight (0 for bodyweight).')
+    const wv = timedSet && eWeight.trim() === '' ? 0 : w
+    if (!(wv >= 0)) return setEditErr('Enter a weight (0 for bodyweight).')
     if (!(r > 0)) return setEditErr(timedSet ? 'Enter how many seconds.' : 'Enter at least 1 rep.')
     setEditErr('')
-    setDraft((d) => (d ? updateSet(d, editIdx, timedSet ? 0 : toKg(w, unit), r) : d))
+    setDraft((d) => (d ? updateSet(d, editIdx, toKg(wv, unit), r) : d))
     setEditIdx(null)
   }
   const moveEditedSet = (id: string) => {
@@ -538,7 +557,7 @@ export default function Workout() {
             <div className="sug">
               <div className="sug-body">
                 <strong>
-                  Suggested: <span className="num">{timed ? fmtSecs(sug.reps) : `${toDisplay(sug.weightKg, unit)} ${unit} × ${sug.reps}`}</span>
+                  Suggested: <span className="num">{fmtSet(toDisplay(sug.weightKg, unit), unit, sug.reps, timed)}</span>
                 </strong>
                 <span className="sug-why">{sug.reason}</span>
                 <button className="sug-use" onClick={applySuggestion}>
@@ -552,7 +571,7 @@ export default function Workout() {
               <span className="cap">Last time</span>
               {lastSets.map((x, i) => (
                 <span key={i} className="chip num">
-                  {timed ? fmtSecs(x.reps) : `${toDisplay(x.weightKg, unit)}×${x.reps}`}
+                  {timed ? fmtSet(toDisplay(x.weightKg, unit), unit, x.reps, true) : `${toDisplay(x.weightKg, unit)}×${x.reps}`}
                 </span>
               ))}
             </div>
@@ -625,12 +644,10 @@ export default function Workout() {
           editIdx === i ? (
             <div key={i} className="log-edit">
               <div className="log-edit-inputs">
-                {!timedOf(s.exerciseId) && (
-                  <label>
-                    <span className="cap">Weight ({unit})</span>
-                    <input inputMode="decimal" value={eWeight} onChange={(e) => setEWeight(e.target.value)} />
-                  </label>
-                )}
+                <label>
+                  <span className="cap">{timedOf(s.exerciseId) ? `Added weight (${unit})` : `Weight (${unit})`}</span>
+                  <input inputMode="decimal" value={eWeight} onChange={(e) => setEWeight(e.target.value)} />
+                </label>
                 <label>
                   <span className="cap">{timedOf(s.exerciseId) ? 'Seconds' : 'Reps'}</span>
                   <input inputMode="numeric" value={eReps} onChange={(e) => setEReps(e.target.value)} />
@@ -662,13 +679,14 @@ export default function Workout() {
                 <ExerciseLink exerciseId={s.exerciseId} name={nameOf(s.exerciseId)} />
               </span>
               <span className="set-line">
-                {!timedOf(s.exerciseId) && (
+                {(!timedOf(s.exerciseId) || s.weightKg > 0) && (
                   <>
                     <span className="w num">
+                      {timedOf(s.exerciseId) && '+'}
                       {toDisplay(s.weightKg, unit)}
                       <span className="unit">{unit}</span>
                     </span>
-                    <span className="x">×</span>
+                    <span className="x">{timedOf(s.exerciseId) ? '·' : '×'}</span>
                   </>
                 )}
                 <span className="rp num">
@@ -708,8 +726,8 @@ export default function Workout() {
               <b>New personal best</b> {prFlash}
             </div>
           )}
-          <div className={`pin-row${timed ? ' one' : ''}`}>
-            {!timed && (
+          <div className="pin-row">
+            {(
             <div className="mini">
               <button aria-label={`Decrease weight by ${step}`} onClick={() => setWeight(bump(weight, -step))}>
                 <MinusIcon />
@@ -717,7 +735,7 @@ export default function Workout() {
               <label className="v">
                 <input
                   className="num"
-                  aria-label={`Weight (${unit})`}
+                  aria-label={timed ? `Added weight (${unit})` : `Weight (${unit})`}
                   inputMode="decimal"
                   value={weight}
                   placeholder="0"
@@ -750,10 +768,26 @@ export default function Workout() {
               </button>
             </div>
           </div>
+          {timed && (
+            <button
+              className={`sw-btn${swStart !== null ? ' running' : ''}`}
+              onClick={() => {
+                if (swStart === null) {
+                  setSwNow(Date.now())
+                  setSwStart(Date.now())
+                } else {
+                  setReps(String(Math.max(1, Math.round((Date.now() - swStart) / 1000))))
+                  setSwStart(null)
+                }
+              }}
+            >
+              {swStart === null ? 'Start stopwatch' : `Stop · ${fmtSecs(Math.max(0, Math.round((swNow - swStart) / 1000)))}`}
+            </button>
+          )}
           <button className={`add${pulse ? ' pulse' : ''}`} onClick={addSet}>
             <span>Add set {activeDone + 1}</span>
             <span className="num">
-              {timed ? fmtSecs(parseInt(reps, 10) || 0) : `${weight || 0} × ${reps || 0}`}
+              {timed ? fmtSet(parseFloat(weight) || 0, unit, parseInt(reps, 10) || 0, true) : `${weight || 0} × ${reps || 0}`}
             </span>
           </button>
         </div>

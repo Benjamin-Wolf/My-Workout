@@ -42,3 +42,5 @@ Add set pulses and flags personal bests; hold-to-confirm replaces dialogs for Di
 
 ## Timed exercises
 Exercises with `kind: "time"` (Plank, Farmer Carry, or any custom exercise marked Timed) log seconds in the set's `reps` field: 5s steps, no weight, "longest hold" charts, suggestion = last hold + 5s. Built-in workouts are re-synced on every launch so their targets stay current.
+- Timed exercises also take an optional added weight (weighted plank / farmer carry); bodyweight and each weight are tracked separately in Progress/stats. A stopwatch button fills in the seconds.
+- Rest beep: "Play with music" uses the iOS audio-session type `transient` so music is not stopped; "Follow silent switch" uses Web Audio.

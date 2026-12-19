@@ -184,3 +184,6 @@ main:has(> .pinlog) { padding-bottom: 0; }
 .pinlog .pr-flash { margin: 0 0 8px; padding: 8px 12px; }
 
 .pin-row.one { grid-template-columns: 1fr; }
+
+.sw-btn { width: 100%; min-height: 48px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 16px; font-family: var(--font-mono); letter-spacing: 0.04em; }
+.sw-btn.running { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }

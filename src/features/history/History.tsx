@@ -17,7 +17,7 @@ import {
   shareOfMax,
   topSetOf,
 } from '../../lib/stats'
-import { fmtSecs, isTimed } from '../../lib/timed'
+import { fmtSet, isTimed } from '../../lib/timed'
 import { toDisplay, toKg } from '../../units'
 import { useUnit } from '../../useUnit'
 import '../../components/micro.css'
@@ -64,15 +64,16 @@ export default function History() {
 
   const saveEdit = (s: Session, i: number) => {
     const timedSet = isTimed(exercises, s.sets[i].exerciseId)
-    const w = timedSet ? 0 : parseFloat(weight)
+    const w = timedSet && weight.trim() === '' ? 0 : parseFloat(weight)
     const r = parseInt(reps, 10)
     if (!(w >= 0) || !(r > 0)) return setEditErr(!(w >= 0) ? 'Enter a weight (0 for bodyweight).' : timedSet ? 'Enter how many seconds.' : 'Enter at least 1 rep.')
     setEditErr('')
     persist(updateSet(s, i, toKg(w, unit), r))
   }
 
+  const timedId = (id: string) => isTimed(exercises, id)
   const months = groupByMonth(sessions)
-  const monthVols = months.map((m) => m.sessions.reduce((a, s) => a + sessionVolumeKg(s), 0))
+  const monthVols = months.map((m) => m.sessions.reduce((a, s) => a + sessionVolumeKg(s, timedId), 0))
   const shares = shareOfMax(monthVols)
   const totalVol = monthVols.reduce((a, v) => a + v, 0)
   const full = (kg: number) => Math.round(toDisplay(kg, unit)).toLocaleString('en-US')
@@ -131,7 +132,7 @@ export default function History() {
             const isOpen = open === s.id
             const d = new Date(s.startedAt)
             const mins = sessionMinutes(s)
-            const top = topSetOf(s)
+            const top = topSetOf(s, timedId)
             return (
               <SwipeRow
                 key={s.id}
@@ -156,7 +157,7 @@ export default function History() {
                       <span className="sess-top">
                         Top{' '}
                         <b>
-                          <ExerciseLink exerciseId={top.exerciseId} name={nameOf(top.exerciseId)} /> {isTimed(exercises, top.exerciseId) ? fmtSecs(top.reps) : `${toDisplay(top.weightKg, unit)} × ${top.reps}`}
+                          <ExerciseLink exerciseId={top.exerciseId} name={nameOf(top.exerciseId)} /> {isTimed(exercises, top.exerciseId) ? fmtSet(toDisplay(top.weightKg, unit), unit, top.reps, true) : `${toDisplay(top.weightKg, unit)} × ${top.reps}`}
                         </b>
                       </span>
                     )}
@@ -174,7 +175,7 @@ export default function History() {
                     </span>
                   </span>
                   <span className="sess-vol">
-                    <b className="mn">{full(sessionVolumeKg(s))}</b>
+                    <b className="mn">{full(sessionVolumeKg(s, timedId))}</b>
                     <span className="mc">{unit}</span>
                     <ChevronIcon open={isOpen} />
                   </span>
@@ -213,12 +214,10 @@ export default function History() {
                                   return (
                                     <div key={i} className="edit-card">
                                       <div className="inputs">
-                                        {!isTimed(exercises, exId) && (
-                                          <label>
-                                            <span className="mc">Weight ({unit})</span>
-                                            <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
-                                          </label>
-                                        )}
+                                        <label>
+                                          <span className="mc">{isTimed(exercises, exId) ? `Added weight (${unit})` : `Weight (${unit})`}</span>
+                                          <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+                                        </label>
                                         <label>
                                           <span className="mc">{isTimed(exercises, exId) ? 'Seconds' : 'Reps'}</span>
                                           <input inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value)} />
@@ -254,7 +253,7 @@ export default function History() {
                                     <span className="hset-n">{n}</span>
                                     <span className="hset-line mn">
                                       {isTimed(exercises, x.exerciseId) ? (
-                                        fmtSecs(x.reps)
+                                        fmtSet(toDisplay(x.weightKg, unit), unit, x.reps, true)
                                       ) : (
                                         <>
                                           {toDisplay(x.weightKg, unit)} {unit} <em>×</em> {x.reps}

@@ -6,7 +6,8 @@ import { listExercises, listSessions } from '../../db/store'
 import type { Exercise, Session } from '../../db/types'
 import { bestPoint, loggedExerciseIds, newRecord, progressFor } from '../../lib/progress'
 import { inRange, percentChange, type RangeKey } from '../../lib/stats'
-import { fmtSecs } from '../../lib/timed'
+import HoldVariants from '../../components/HoldVariants'
+import { fmtSecs, holdVariants } from '../../lib/timed'
 import { toDisplay } from '../../units'
 import { useUnit } from '../../useUnit'
 import '../../components/micro.css'
@@ -34,13 +35,17 @@ export default function Progress() {
   const loggedExercises = useMemo(() => exercises.filter((e) => logged.has(e.id)), [exercises, logged])
   const exercise = loggedExercises.find((e) => e.id === selected) ?? loggedExercises[0]
 
+  const timed = exercise?.kind === 'time'
+  // Timed exercises: bodyweight and weighted holds are tracked separately.
+  const variants = useMemo(() => (exercise && timed ? holdVariants(sessions ?? [], exercise.id) : { kgs: [], latestKg: 0 }), [sessions, exercise, timed])
+  const [variant, setVariant] = useState<{ id: string; kg: number } | null>(null)
+  const variantKg = variant && variant.id === exercise?.id ? variant.kg : variants.latestKg
   const allPoints = useMemo(
-    () => (exercise ? progressFor(sessions ?? [], exercise.id) : []),
-    [sessions, exercise],
+    () => (exercise ? progressFor(sessions ?? [], exercise.id, timed ? variantKg : undefined) : []),
+    [sessions, exercise, timed, variantKg],
   )
   const points = useMemo(() => inRange(allPoints, range, now), [allPoints, range, now])
   const times = useMemo(() => points.map((p) => p.t), [points])
-  const timed = exercise?.kind === 'time'
   // For timed exercises the main series is the longest hold in seconds instead of weight.
   const weights = useMemo(() => points.map((p) => (timed ? p.bestReps : toDisplay(p.topWeightKg, unit))), [points, unit, timed])
   const reps = useMemo(() => points.map((p) => p.bestReps), [points])
@@ -83,6 +88,10 @@ export default function Progress() {
           <path d="M7 9l5-5 5 5M7 15l5 5 5-5" />
         </svg>
       </button>
+
+      {timed && exercise && (
+        <HoldVariants kgs={variants.kgs} value={variantKg} unit={unit} onChange={(kg) => setVariant({ id: exercise.id, kg })} />
+      )}
 
       <div className="prog-seg" role="group" aria-label="Time range">
         <span className="seg-glide" aria-hidden="true" style={{ ['--i' as string]: RANGES.indexOf(range), ['--n' as string]: RANGES.length }} />

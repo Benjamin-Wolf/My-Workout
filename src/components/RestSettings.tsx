@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { REST_STEP_SECONDS, formatClock, getRestSeconds, getRestSound, getRestVibrate, setRestSeconds, setRestSound, setRestVibrate } from '../lib/rest'
+import { REST_STEP_SECONDS, formatClock, getBeepMode, getRestSeconds, getRestSound, getRestVibrate, setBeepMode, setRestSeconds, setRestSound, setRestVibrate, type BeepMode } from '../lib/rest'
 import { canVibrate, playAlert, primeAlert } from '../lib/restAlert'
 import './restSettings.css'
 
@@ -7,6 +7,7 @@ export default function RestSettings() {
   const [secs, setSecs] = useState(getRestSeconds)
   const [sound, setSound] = useState(getRestSound)
   const [vibrate, setVibrate] = useState(getRestVibrate)
+  const [mode, setMode] = useState<BeepMode>(getBeepMode)
   const change = (d: number) => {
     const n = Math.min(600, Math.max(15, secs + d))
     setSecs(n)
@@ -46,6 +47,30 @@ export default function RestSettings() {
           <i />
         </button>
       </div>
+      {sound && (
+        <div className="rs-modes" role="group" aria-label="Beep style">
+          <button
+            className={mode === 'mix' ? 'on' : ''}
+            aria-pressed={mode === 'mix'}
+            onClick={() => {
+              setMode('mix')
+              setBeepMode('mix')
+            }}
+          >
+            Play with music
+          </button>
+          <button
+            className={mode === 'quiet' ? 'on' : ''}
+            aria-pressed={mode === 'quiet'}
+            onClick={() => {
+              setMode('quiet')
+              setBeepMode('quiet')
+            }}
+          >
+            Follow silent switch
+          </button>
+        </div>
+      )}
       {canVibrate() && (
         <div className="rs-row">
           <span className="grow">Vibrate when rest ends</span>

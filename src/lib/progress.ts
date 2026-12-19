@@ -11,10 +11,12 @@ export interface ProgressPoint {
  * One point per session that included the exercise, oldest first.
  * Weight series = heaviest set; reps series = best single-set reps.
  */
-export function progressFor(sessions: Session[], exerciseId: string): ProgressPoint[] {
+export function progressFor(sessions: Session[], exerciseId: string, onlyWeightKg?: number): ProgressPoint[] {
   const points: ProgressPoint[] = []
   for (const s of sessions) {
-    const sets = s.sets.filter((x) => x.exerciseId === exerciseId)
+    const sets = s.sets.filter(
+      (x) => x.exerciseId === exerciseId && (onlyWeightKg === undefined || Math.abs(x.weightKg - onlyWeightKg) < 0.01),
+    )
     if (!sets.length) continue
     let top = sets[0]
     let bestReps = 0
@@ -67,11 +69,14 @@ export function isPersonalBest(
   exerciseId: string,
   value: number,
   timed = false,
+  weightKg = 0,
 ): boolean {
-  // Timed exercises compare seconds (stored in `reps`); the rest compare weight.
+  // Timed exercises compare seconds (stored in `reps`) against holds at the same added weight; the rest compare weight.
   const pick = (x: { weightKg: number; reps?: number }) => (timed ? (x.reps ?? 0) : x.weightKg)
+  const counts = (x: { exerciseId: string; weightKg: number }) =>
+    x.exerciseId === exerciseId && (!timed || Math.abs(x.weightKg - weightKg) < 0.01)
   let best = -1
-  for (const s of sessions) for (const x of s.sets) if (x.exerciseId === exerciseId) best = Math.max(best, pick(x))
-  for (const x of currentSets) if (x.exerciseId === exerciseId) best = Math.max(best, pick(x))
+  for (const s of sessions) for (const x of s.sets) if (counts(x)) best = Math.max(best, pick(x))
+  for (const x of currentSets) if (counts(x)) best = Math.max(best, pick(x))
   return best >= 0 && value > best + 1e-9
 }
