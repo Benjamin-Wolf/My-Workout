@@ -29,7 +29,8 @@ const el = () => (audio ??= new Audio(beepUrl()))
  * "short sound": music keeps playing / is ducked and carries on afterwards instead of being stopped.
  */
 type AudioSessionNav = Navigator & { audioSession?: { type: string } }
-const setSession = (type: 'transient' | 'transient-solo' | 'auto') => {
+// Note: don't switch back to 'auto' after a beep. Changing the session category again makes iOS stop other apps' music.
+const setSession = (type: 'transient' | 'transient-solo') => {
   const s = (navigator as AudioSessionNav).audioSession
   if (s) {
     try {
@@ -95,7 +96,6 @@ export function playAlert(force = false) {
       const a = el()
       a.muted = false
       a.currentTime = 0
-      a.onended = () => setSession('auto')
       a.play().catch(() => {})
     }
   }

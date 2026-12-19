@@ -52,8 +52,8 @@ export default function RestSettings() {
           <div className="rs-modes" role="group" aria-label="Beep style">
             {(
               [
-                ['pause', 'Pause music'],
                 ['mix', 'Over music'],
+                ['pause', 'Pause music'],
                 ['quiet', 'Silent switch'],
               ] as [BeepMode, string][]
             ).map(([m, label]) => (
@@ -71,8 +71,8 @@ export default function RestSettings() {
             ))}
           </div>
           <p className="rs-note">
-            {mode === 'pause' && 'Your music pauses for the beep, then carries on.'}
-            {mode === 'mix' && 'The beep plays on top of your music without pausing it. It can be hard to hear.'}
+            {mode === 'pause' && 'Your music pauses for the beep. Some apps, including Spotify, may not start again by themselves.'}
+            {mode === 'mix' && 'The beep plays on top of your music, which keeps playing.'}
             {mode === 'quiet' && 'Plays through your phone speaker but stays silent when the ring/silent switch is on.'}
           </p>
         </>

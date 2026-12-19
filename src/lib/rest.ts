@@ -37,7 +37,7 @@ export const setRestVibrate = (on: boolean) => localStorage.setItem(VIBRATE_KEY,
 export type BeepMode = 'pause' | 'mix' | 'quiet'
 export const getBeepMode = (): BeepMode => {
   const m = localStorage.getItem('rest-beep-mode')
-  return m === 'mix' || m === 'quiet' ? m : 'pause'
+  return m === 'pause' || m === 'quiet' ? m : 'mix'
 }
 export const setBeepMode = (m: BeepMode) => localStorage.setItem('rest-beep-mode', m)
 
