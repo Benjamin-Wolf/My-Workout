@@ -6,8 +6,10 @@ import { isPersonalBest } from '../../lib/progress'
 import { fmtSecs, fmtSet, isTimed } from '../../lib/timed'
 import ExercisePicker from '../../components/ExercisePicker'
 import { MinusIcon, PencilIcon, PlayIcon, PlusIcon, DumbbellIcon } from '../../components/Icons'
-import { deleteTemplate, listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
-import type { Exercise, Session, SetEntry, TemplateExercise, WorkoutTemplate } from '../../db/types'
+import { deleteTemplate, getActivePlan, listExercises, listSessions, listTemplates, saveSession } from '../../db/store'
+import type { Exercise, Plan, Session, SetEntry, TemplateExercise, WorkoutTemplate } from '../../db/types'
+import { DRAFT_KEY } from '../../lib/draft'
+import { historyFor, planStatus } from '../../lib/plan'
 import { moveExercise, moveSet, updateSet } from '../../lib/sessions'
 import { lastSetsFrom, suggest } from '../../lib/suggest'
 import { toDisplay, toKg } from '../../units'
@@ -21,11 +23,13 @@ import RestTimer from './RestTimer'
 import TemplateBuilder from './TemplateBuilder'
 import './workout.css'
 
-const DRAFT_KEY = 'draft-session'
-
 interface Draft {
   startedAt: number
   templateId?: string
+  /** Plan workouts: which plan and which day of its rotation, plus the day's name for the header. */
+  planId?: string
+  planDay?: number
+  name?: string
   /** Exercises in this workout, in order. targetReps 0 means "no target". */
   plan: TemplateExercise[]
   sets: SetEntry[]
@@ -70,12 +74,25 @@ const bump = (v: string, delta: number) => {
 
 const blankTemplate = (): WorkoutTemplate => ({ id: `custom-${Date.now()}`, name: '', builtIn: false, exercises: [] })
 
-export default function Workout() {
+/** A plan day to start as soon as the Workout tab opens (picked in the Plan tab). */
+export interface PlanStart {
+  plan: Plan
+  day: number
+}
+
+interface Props {
+  planStart?: PlanStart | null
+  onPlanStarted?: () => void
+}
+
+export default function Workout({ planStart, onPlanStarted }: Props) {
   const { unit } = useUnit()
   const [today] = useState(() => new Date())
   const [exercises, setExercises] = useState<Exercise[]>([])
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([])
   const [sessions, setSessions] = useState<Session[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [plan, setPlan] = useState<Plan | null>(null)
   const [draft, setDraft] = useState<Draft | null>(loadDraft)
   const [entry0] = useState(() => loadEntry(draft))
   const [exerciseId, setExerciseId] = useState(entry0.exerciseId)
@@ -104,7 +121,11 @@ export default function Workout() {
 
   const reload = () => {
     listTemplates().then(setTemplates)
-    listSessions().then(setSessions)
+    Promise.all([listSessions(), getActivePlan()]).then(([s, p]) => {
+      setSessions(s)
+      setPlan(p)
+      setLoaded(true)
+    })
   }
   useEffect(() => {
     listExercises().then(setExercises)
@@ -147,13 +168,19 @@ export default function Workout() {
   const nameOf = (id: string) => exercises.find((e) => e.id === id)?.name ?? 'Unknown'
   const timedOf = (id: string) => isTimed(exercises, id)
 
+  // History that suggestions and "Last time" may use. A plan made without sharing history only sees its own sessions.
+  const draftPlan = plan && draft?.planId === plan.id ? plan : null
+  const histOf = (p: Plan | null) => (p ? historyFor(p, sessions) : sessions)
+  const hist = useMemo(() => histOf(draftPlan), [draftPlan, sessions]) // eslint-disable-line react-hooks/exhaustive-deps
+  const suggestOne = (id: string, targetReps: number | undefined, p: Plan | null = draftPlan) =>
+    suggest(lastSetsFrom(histOf(p), id), unit, targetReps || undefined, isTimed(exercises, id))
   const suggestions = useMemo(() => {
     const m = new Map<string, ReturnType<typeof suggest>>()
     for (const p of draft?.plan ?? []) {
-      m.set(p.exerciseId, suggest(lastSetsFrom(sessions, p.exerciseId), unit, p.targetReps || undefined, isTimed(exercises, p.exerciseId)))
+      m.set(p.exerciseId, suggest(lastSetsFrom(hist, p.exerciseId), unit, p.targetReps || undefined, isTimed(exercises, p.exerciseId)))
     }
     return m
-  }, [draft?.plan, sessions, unit, exercises])
+  }, [draft?.plan, hist, unit, exercises])
 
   const select = (id: string) => {
     setExerciseId(id)
@@ -175,7 +202,7 @@ export default function Workout() {
       return { ...base, plan: [...base.plan, { exerciseId: id, targetSets: 0, targetReps: 0 }] }
     })
     // Suggestion for an exercise added mid-workout is computed here (plan has no target).
-    const sug = suggest(lastSetsFrom(sessions, id), unit, undefined, timedOf(id))
+    const sug = suggest(lastSetsFrom(hist, id), unit, undefined, timedOf(id))
     setExerciseId(id)
     setWeight(sug ? String(toDisplay(sug.weightKg, unit)) : '')
     setReps(sug ? String(sug.reps) : '')
@@ -183,14 +210,36 @@ export default function Workout() {
 
   const startFrom = (t: WorkoutTemplate) => {
     setDraft({ startedAt: Date.now(), templateId: t.id, plan: t.exercises, sets: [] })
-    const first = t.exercises[0]
+    prefillFirst(t.exercises, null)
+  }
+
+  /** Start one day of a plan: its exercises become the workout, and the session is tagged with the plan day. */
+  const startPlanDay = (p: Plan, day: number) => {
+    const d = p.days[day]
+    if (!d) return
+    setDraft({ startedAt: Date.now(), planId: p.id, planDay: day, name: d.name, plan: d.exercises, sets: [] })
+    prefillFirst(d.exercises, p)
+  }
+
+  const prefillFirst = (list: TemplateExercise[], inPlan: Plan | null) => {
+    const first = list[0]
     if (first) {
-      const sug = suggest(lastSetsFrom(sessions, first.exerciseId), unit, first.targetReps || undefined, timedOf(first.exerciseId))
+      const sug = suggestOne(first.exerciseId, first.targetReps, inPlan)
       setExerciseId(first.exerciseId)
       setWeight(sug ? String(toDisplay(sug.weightKg, unit)) : '')
       setReps(sug ? String(sug.reps) : '')
     }
   }
+
+  // A day picked in the Plan tab: start it once history has loaded (so the first exercise gets its suggestion).
+  // If a workout is already running, keep it; the Plan tab warned about that.
+  useEffect(() => {
+    if (!planStart || !loaded) return
+    // One-shot request from the Plan tab, consumed once the data it needs has loaded.
+    // eslint-disable-next-line react/set-state-in-effect
+    if (!draft) startPlanDay(planStart.plan, planStart.day)
+    onPlanStarted?.()
+  }, [planStart, loaded]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const addSet = () => {
     const timed = timedOf(exerciseId)
@@ -213,7 +262,7 @@ export default function Workout() {
   }
 
   const suggestFor = (id: string, targetReps?: number) => {
-    const sug = suggest(lastSetsFrom(sessions, id), unit, targetReps || undefined, timedOf(id))
+    const sug = suggestOne(id, targetReps)
     setWeight(sug ? String(toDisplay(sug.weightKg, unit)) : '')
     setReps(sug ? String(sug.reps) : '')
   }
@@ -291,6 +340,7 @@ export default function Workout() {
       startedAt: draft.startedAt,
       endedAt: Date.now(),
       templateId: draft.templateId,
+      ...(draft.planId ? { planId: draft.planId, planDay: draft.planDay } : {}),
       sets: draft.sets,
     })
     localStorage.setItem('hint-swipe', '1')
@@ -329,10 +379,26 @@ export default function Workout() {
       firstSessionAt: sessions.length ? sessions[sessions.length - 1].startedAt : null,
       sessionCount: sessions.length,
     })
+    const planNow = plan ? planStatus(plan, sessions, today.getTime()) : null
     return (
       <>
         <div className="cap">{today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
         <h1 className="start-title">Workout</h1>
+        {planNow && !planNow.finished && (
+          <div className="card plan-strip">
+            <span className="grow">
+              <span className="cap">
+                Plan · Week {planNow.current + 1} · {planNow.next ? 'up next' : 'done'}
+              </span>
+              <b>{planNow.next ? planNow.next.day.name : 'Next week opens Monday'}</b>
+            </span>
+            {planNow.next && (
+              <button className="plan-go" onClick={() => startPlanDay(plan!, planNow.next!.index)}>
+                Start
+              </button>
+            )}
+          </div>
+        )}
         {nudge && <div className="nudge" role="status">{nudge}</div>}
         {!sessions.length && (
           <div className="teach">
@@ -476,7 +542,7 @@ export default function Workout() {
 
   // ---- Workout in progress ----
   const sug = exerciseId ? suggestions.get(exerciseId) : null
-  const lastSets = exerciseId ? lastSetsFrom(sessions, exerciseId) : []
+  const lastSets = exerciseId ? lastSetsFrom(hist, exerciseId) : []
   const template = templates.find((t) => t.id === draft.templateId)
   const step = unit === 'lb' ? 5 : 2.5 // matches the suggestion increment in lib/suggest.ts
   const applySuggestion = () => {
@@ -491,7 +557,7 @@ export default function Workout() {
   const vol = (w: number, r: number) => Math.round(toDisplay(w, unit) * r)
   const fmt = (n: number) => n.toLocaleString('en-US')
   const totalTargetSets = draft.plan.reduce((n, p) => n + p.targetSets, 0)
-  const wkName = template?.name ?? 'Workout'
+  const wkName = draft.name ?? template?.name ?? 'Workout'
   const caption = exerciseId && activeIdx >= 0 ? `${wkName} · ${activeIdx + 1} of ${draft.plan.length}` : `${wkName} · ${draft.plan.length} ${draft.plan.length === 1 ? 'exercise' : 'exercises'}`
   const blockCount = activeTarget || activeDone + 1
   const complete = activeTarget > 0 && activeDone >= activeTarget

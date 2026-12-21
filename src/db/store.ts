@@ -1,7 +1,7 @@
 import { dbPromise } from './db'
 import { BUILTIN_TEMPLATES } from './builtinTemplates'
 import { SEED_EXERCISES, slug } from './seed'
-import type { Exercise, SetEntry, Session, WorkoutTemplate } from './types'
+import type { Exercise, Plan, SetEntry, Session, WorkoutTemplate } from './types'
 
 /** Insert any built-in exercises that are missing. Safe to call on every launch. */
 export async function ensureSeeded() {
@@ -71,4 +71,23 @@ export async function saveTemplate(t: WorkoutTemplate) {
 
 export async function deleteTemplate(id: string) {
   await (await dbPromise).delete('templates', id)
+}
+
+/** The plan being followed (the newest one that hasn't been ended), if any. */
+export async function getActivePlan(): Promise<Plan | null> {
+  const all = await (await dbPromise).getAll('plans')
+  return all.filter((p) => !p.endedAt).sort((a, b) => b.createdAt - a.createdAt)[0] ?? null
+}
+
+export async function savePlan(p: Plan) {
+  await (await dbPromise).put('plans', p)
+}
+
+/** Start a new plan, ending whichever one was active. */
+export async function startPlan(p: Plan) {
+  const db = await dbPromise
+  const tx = db.transaction('plans', 'readwrite')
+  for (const old of await tx.store.getAll()) if (!old.endedAt) await tx.store.put({ ...old, endedAt: p.createdAt })
+  await tx.store.put(p)
+  await tx.done
 }

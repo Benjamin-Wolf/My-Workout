@@ -187,3 +187,10 @@ main:has(> .pinlog) { padding-bottom: 0; }
 
 .sw-btn { width: 100%; min-height: 48px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 16px; font-family: var(--font-mono); letter-spacing: 0.04em; }
 .sw-btn.running { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* Workout tab: thin "up next" strip */
+.plan-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4);
+  border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent);
+}
+.plan-strip b { display: block; margin-top: 2px; font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.015em; }

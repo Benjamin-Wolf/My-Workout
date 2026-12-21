@@ -13,6 +13,11 @@ interface Props {
   exercises: Exercise[]
   isNew: boolean
   onDone: () => void
+  /** Save somewhere other than the saved-workouts store (e.g. a plan day). */
+  onSave?: (t: WorkoutTemplate) => Promise<void> | void
+  heading?: string
+  /** Plan days can't be deleted (the plan's week would lose a day). */
+  canDelete?: boolean
 }
 
 const num = (v: string, min: number, fallback: number) => {
@@ -20,7 +25,7 @@ const num = (v: string, min: number, fallback: number) => {
   return Number.isFinite(n) ? Math.max(min, n) : fallback
 }
 
-export default function TemplateBuilder({ template, exercises, isNew, onDone }: Props) {
+export default function TemplateBuilder({ template, exercises, isNew, onDone, onSave, heading, canDelete = true }: Props) {
   const [name, setName] = useState(template.name)
   const [items, setItems] = useState<TemplateExercise[]>(template.exercises)
   const [picking, setPicking] = useState(false)
@@ -39,13 +44,15 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
 
   const save = async () => {
     if (!name.trim() || !items.length) return
-    await saveTemplate({ ...template, name: name.trim(), exercises: items })
+    const t = { ...template, name: name.trim(), exercises: items }
+    if (onSave) await onSave(t)
+    else await saveTemplate(t)
     onDone()
   }
 
   return (
     <>
-      <h1>{isNew ? 'New workout' : 'Edit workout'}</h1>
+      <h1>{heading ?? (isNew ? 'New workout' : 'Edit workout')}</h1>
       <div className="card stack">
         <label className="field-label cap" htmlFor="wk-name">
           Workout name
@@ -107,7 +114,7 @@ export default function TemplateBuilder({ template, exercises, isNew, onDone }: 
       <button className="link center" onClick={onDone}>
         Cancel
       </button>
-      {!isNew && (
+      {!isNew && canDelete && (
         <HoldButton
           className="link danger center"
           label="Delete workout"

@@ -39,6 +39,12 @@ export const ListIcon = () => (
     <circle cx="4.5" cy="17.5" r=".8" />
   </Svg>
 )
+export const CalendarIcon = () => (
+  <Svg>
+    <rect x="4" y="5.5" width="16" height="14.5" rx="1" />
+    <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+  </Svg>
+)
 export const PlusIcon = () => (
   <Svg>
     <path d="M12 5v14M5 12h14" />

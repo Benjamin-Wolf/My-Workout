@@ -17,12 +17,17 @@ M = {
  'Kettlebell Clean':'One-Arm Kettlebell Clean','Kettlebell Snatch':'One-Arm Kettlebell Snatch','Kettlebell Press':'Alternating Kettlebell Press',
  'Turkish Get-Up':'Kettlebell Turkish Get-Up (Squat style)','Kettlebell Row':'One-Arm Kettlebell Row','Kettlebell Windmill':'Kettlebell Windmill',
  'Kettlebell Halo':'Kettlebell Halo','Farmer Carry':"Farmer's Walk",
+ 'Incline Dumbbell Curl':'Incline Dumbbell Curl','Cable Curl':'Standing Biceps Cable Curl','Preacher Curl':'Preacher Curl',
+ 'Concentration Curl':'Concentration Curls','Close-Grip Bench Press':'Close-Grip Barbell Bench Press',
+ 'Triceps Kickback':'Tricep Dumbbell Kickback',
 }
 slug=lambda s: re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
 db={e['name']:e for e in json.load(open(sys.argv[1],encoding='utf-8'))}
 os.makedirs('public/exercises',exist_ok=True)
-out={}
+# Keep entries already in demos.json as they are: upstream renames/edits must not drop or change shipped demos.
+out=json.load(open('src/db/demos.json',encoding='utf-8')) if os.path.exists('src/db/demos.json') else {}
 for mine,theirs in M.items():
+    if 'builtin-'+slug(mine) in out: continue
     e=db.get(theirs)
     if not e: print('MISSING',mine,theirs); continue
     files=[]

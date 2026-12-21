@@ -1,4 +1,4 @@
-import type { Exercise, Session, WorkoutTemplate } from '../db/types'
+import type { Exercise, Plan, Session, WorkoutTemplate } from '../db/types'
 
 export const BACKUP_VERSION = 1
 
@@ -10,6 +10,8 @@ export interface Backup {
   exercises: Exercise[]
   sessions: Session[]
   templates: WorkoutTemplate[]
+  /** Added after v1 shipped; older backups have none. */
+  plans?: Plan[]
 }
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null
@@ -30,6 +32,9 @@ const isSession = (x: unknown): x is Session =>
 const isTemplate = (x: unknown): x is WorkoutTemplate =>
   isObj(x) && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.exercises)
 
+const isPlan = (x: unknown): x is Plan =>
+  isObj(x) && typeof x.id === 'string' && typeof x.weekOneStart === 'number' && typeof x.weeks === 'number' && Array.isArray(x.days)
+
 export function serializeBackup(data: Omit<Backup, 'app' | 'version' | 'exportedAt'>, now = Date.now()): string {
   const backup: Backup = { app: 'workout-tracker', version: BACKUP_VERSION, exportedAt: now, ...data }
   return JSON.stringify(backup, null, 2)
@@ -46,10 +51,11 @@ export function parseBackup(text: string): Backup {
   if (!isObj(raw) || raw.app !== 'workout-tracker') throw new Error('That is not a Workout Tracker backup.')
   if (typeof raw.version !== 'number' || raw.version > BACKUP_VERSION)
     throw new Error('This backup was made by a newer version of the app.')
-  const { exercises, sessions, templates } = raw
+  const { exercises, sessions, templates, plans } = raw
   if (!Array.isArray(exercises) || !exercises.every(isExercise)) throw new Error('Backup has invalid exercises.')
   if (!Array.isArray(sessions) || !sessions.every(isSession)) throw new Error('Backup has invalid sessions.')
   if (!Array.isArray(templates) || !templates.every(isTemplate)) throw new Error('Backup has invalid workouts.')
+  if (plans !== undefined && (!Array.isArray(plans) || !plans.every(isPlan))) throw new Error('Backup has invalid plans.')
   return {
     app: 'workout-tracker',
     version: raw.version,
@@ -58,5 +64,6 @@ export function parseBackup(text: string): Backup {
     exercises,
     sessions,
     templates,
+    plans: (plans as Plan[] | undefined) ?? [],
   }
 }

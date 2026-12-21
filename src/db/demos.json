@@ -775,5 +775,98 @@
    "After gripping the handles, lift them up by driving through your heels, keeping your back straight and your head up.",
    "Walk taking short, quick steps, and don't forget to breathe. Move for a given distance, typically 50-100 feet, as fast as possible."
   ]
+ },
+ "builtin-incline-dumbbell-curl": {
+  "images": [
+   "incline-dumbbell-curl-0.jpg",
+   "incline-dumbbell-curl-1.jpg"
+  ],
+  "muscles": [
+   "biceps"
+  ],
+  "steps": [
+   "Sit back on an incline bench with a dumbbell in each hand held at arms length. Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward. This will be your starting position.",
+   "While holding the upper arm stationary, curl the weights forward while contracting the biceps as you breathe out. Only the forearms should move. Continue the movement until your biceps are fully contracted and the dumbbells are at shoulder level. Hold the contracted position for a second.",
+   "Slowly begin to bring the dumbbells back to starting position as your breathe in.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "builtin-cable-curl": {
+  "images": [
+   "cable-curl-0.jpg",
+   "cable-curl-1.jpg"
+  ],
+  "muscles": [
+   "biceps"
+  ],
+  "steps": [
+   "Stand up with your torso upright while holding a cable curl bar that is attached to a low pulley. Grab the cable bar at shoulder width and keep the elbows close to the torso. The palm of your hands should be facing up (supinated grip). This will be your starting position.",
+   "While holding the upper arms stationary, curl the weights while contracting the biceps as you breathe out. Only the forearms should move. Continue the movement until your biceps are fully contracted and the bar is at shoulder level. Hold the contracted position for a second as you squeeze the muscle.",
+   "Slowly begin to bring the curl bar back to starting position as your breathe in.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "builtin-preacher-curl": {
+  "images": [
+   "preacher-curl-0.jpg",
+   "preacher-curl-1.jpg"
+  ],
+  "muscles": [
+   "biceps"
+  ],
+  "steps": [
+   "To perform this movement you will need a preacher bench and an E-Z bar. Grab the E-Z curl bar at the close inner handle (either have someone hand you the bar which is preferable or grab the bar from the front bar rest provided by most preacher benches). The palm of your hands should be facing forward and they should be slightly tilted inwards due to the shape of the bar.",
+   "With the upper arms positioned against the preacher bench pad and the chest against it, hold the E-Z Curl Bar at shoulder length. This will be your starting position.",
+   "As you breathe in, slowly lower the bar until your upper arm is extended and the biceps is fully stretched.",
+   "As you exhale, use the biceps to curl the weight up until your biceps is fully contracted and the bar is at shoulder height. Squeeze the biceps hard and hold this position for a second.",
+   "Repeat for the recommended amount of repetitions."
+  ]
+ },
+ "builtin-concentration-curl": {
+  "images": [
+   "concentration-curl-0.jpg",
+   "concentration-curl-1.jpg"
+  ],
+  "muscles": [
+   "biceps"
+  ],
+  "steps": [
+   "Sit down on a flat bench with one dumbbell in front of you between your legs. Your legs should be spread with your knees bent and feet on the floor.",
+   "Use your right arm to pick the dumbbell up. Place the back of your right upper arm on the top of your inner right thigh. Rotate the palm of your hand until it is facing forward away from your thigh. Tip: Your arm should be extended and the dumbbell should be above the floor. This will be your starting position.",
+   "Keep your upper arm against your inner thigh and curl the dumbbell toward your shoulder without swinging your torso. Pause briefly at the top.",
+   "Lower the dumbbell with control to the starting position.",
+   "Repeat for the recommended amount of repetitions. Then repeat the movement with the left arm."
+  ]
+ },
+ "builtin-close-grip-bench-press": {
+  "images": [
+   "close-grip-bench-press-0.jpg",
+   "close-grip-bench-press-1.jpg"
+  ],
+  "muscles": [
+   "triceps"
+  ],
+  "steps": [
+   "Lie back on a flat bench. Using a close grip (around shoulder width), lift the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.",
+   "As you breathe in, come down slowly until you feel the bar on your middle chest. Tip: Make sure that - as opposed to a regular bench press - you keep the elbows close to the torso at all times in order to maximize triceps involvement.",
+   "After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your triceps muscles. Lock your arms in the contracted position, hold for a second and then start coming down slowly again. Tip: It should take at least twice as long to go down than to come up.",
+   "Repeat the movement for the prescribed amount of repetitions.",
+   "When you are done, place the bar back in the rack."
+  ]
+ },
+ "builtin-triceps-kickback": {
+  "images": [
+   "triceps-kickback-0.jpg",
+   "triceps-kickback-1.jpg"
+  ],
+  "muscles": [
+   "triceps"
+  ],
+  "steps": [
+   "Start with a dumbbell in each hand and your palms facing your torso. Keep your back straight with a slight bend in the knees and bend forward at the waist. Your torso should be almost parallel to the floor. Make sure to keep your head up. Your upper arms should be close to your torso and parallel to the floor. Your forearms should be pointed towards the floor as you hold the weights. There should be a 90-degree angle formed between your forearm and upper arm. This is your starting position.",
+   "Now, while keeping your upper arms stationary, exhale and use your triceps to lift the weights until the arm is fully extended. Focus on moving the forearm.",
+   "After a brief pause at the top contraction, inhale and slowly lower the dumbbells back down to the starting position.",
+   "Repeat the movement for the prescribed amount of repetitions."
+  ]
  }
 }
