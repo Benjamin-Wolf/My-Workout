@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { startPlan } from '../../db/store'
 import type { Exercise, Plan, PlanDay, Session } from '../../db/types'
 import TemplateBuilder from '../workout/TemplateBuilder'
@@ -196,7 +197,7 @@ export default function NewPlan({ exercises, sessions, replacing, onClose, onCre
   const last = step === STEPS.length - 1
   if (editing !== null && days[editing]) {
     const day = days[editing]
-    return (
+    return createPortal(
       <div className="sheet" role="dialog" aria-label="Edit plan workout">
         <div className="sheet-list plan-wiz-body">
           <TemplateBuilder
@@ -209,10 +210,13 @@ export default function NewPlan({ exercises, sessions, replacing, onClose, onCre
             onDone={() => setEditing(null)}
           />
         </div>
-      </div>
+      </div>,
+      document.body,
     )
   }
-  return (
+  // Portaled to <body> like the other sheets: inside <main> (a touch-scrolling container) iOS Safari draws the
+  // tab bar over a fixed sheet, hiding its bottom buttons.
+  return createPortal(
     <div className="sheet" role="dialog" aria-label="New plan">
       <div className="sheet-head">
         <strong>New plan</strong>
@@ -248,6 +252,7 @@ export default function NewPlan({ exercises, sessions, replacing, onClose, onCre
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

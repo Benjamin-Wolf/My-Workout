@@ -192,6 +192,7 @@ try {
   await page.getByRole('button', { name: 'View Push workout' }).click()
   await page.getByRole('button', { name: 'Start workout' }).waitFor()
   check('tapping a workout opens its detail', (await page.locator('.tpl-ex').count()) >= 3)
+  check('workout detail sheet is not inside the scrolling page', await page.evaluate(() => !document.querySelector('main [role=dialog]')))
   await page.waitForTimeout(450)
   await shot('05c-workout-detail')
   await page.locator('.sheet').getByRole('button', { name: 'Close' }).click()
@@ -327,6 +328,8 @@ try {
   await page.waitForTimeout(300)
   const next = wiz.getByRole('button', { name: 'Next' })
   check('plan builder waits for an answer', await next.isDisabled())
+  // iOS Safari draws the tab bar over fixed sheets inside <main>; sheets must live directly in <body>.
+  check('plan builder sheet is not inside the scrolling page', await page.evaluate(() => !document.querySelector('main [role=dialog]')))
   await wiz.locator('.plan-days button', { hasText: '4' }).click()
   await shot('09a-plan-days')
   await next.click()

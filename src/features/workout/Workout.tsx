@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import InfoButton from '../../components/ExerciseInfo'
 import ExerciseLink from '../../components/ExerciseDetail'
 import HoldButton from '../../components/HoldButton'
@@ -467,7 +468,7 @@ export default function Workout({ planStart, onPlanStarted }: Props) {
         <button className="card row pick add" onClick={() => setBuilding({ t: blankTemplate(), isNew: true })}>
           <span>+ New custom workout</span>
         </button>
-        {viewing && (
+        {viewing && createPortal(
           <div className="sheet" role="dialog" aria-label={`${viewing.name} workout`}>
             <div className="sheet-head">
               <strong>{viewing.name}</strong>
@@ -524,7 +525,8 @@ export default function Workout({ planStart, onPlanStarted }: Props) {
                 {viewing.builtIn ? 'Copy and edit' : 'Edit'}
               </button>
             </div>
-          </div>
+          </div>,
+          document.body,
         )}
         {picking && (
           <ExercisePicker
